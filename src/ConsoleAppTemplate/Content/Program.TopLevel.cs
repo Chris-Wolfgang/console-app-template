@@ -25,11 +25,8 @@ try
                 reloadOnChange: false
             )
 
-        // Serilog: the static Log.Logger is built from configuration here and owned by this
-        // entry point, not by the host. UseSerilog() with no logger and dispose: false routes
-        // Microsoft.Extensions.Logging to it without closing it when the host is disposed,
-        // so the catch blocks below can still log an exception that escaped a command.
-        // The finally block flushes and closes it.
+        // Serilog: this entry point owns Log.Logger (UseSerilog() does not close it with the host),
+        // so the catch blocks below can still log an escaped exception; the finally block closes it.
         .ConfigureServices((context, _) =>
         {
             Log.Logger = new LoggerConfiguration()
