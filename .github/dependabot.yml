@@ -48,6 +48,33 @@ updates:
     labels:
       - "dependencies"
 
+  # The cwconsole companion projects (--unit-tests, --integration-tests, --benchmarks)
+  # reference the app project, not the other way round, so the Content entry above does
+  # not reach them (#651).
+  - package-ecosystem: "nuget"
+    directory: "/src/ConsoleAppTemplate/Content/tests/ConsoleAppTemplate.Tests"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+
+  - package-ecosystem: "nuget"
+    directory: "/src/ConsoleAppTemplate/Content/tests/ConsoleAppTemplate.IntegrationTests"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+
+  - package-ecosystem: "nuget"
+    directory: "/src/ConsoleAppTemplate/Content/benchmarks/ConsoleAppTemplate.Benchmarks"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+
   # Keep third-party GitHub Actions pinned in workflows up to date.
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -58,5 +85,19 @@ updates:
       - "dependencies"
     groups:
       github-actions:
+        patterns:
+          - "*"
+
+  # The cli-contract.yml workflow that cwconsole --cli-contract generates
+  # (Dependabot reads .github/workflows under this directory).
+  - package-ecosystem: "github-actions"
+    directory: "/src/ConsoleAppTemplate/Content"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+    groups:
+      generated-cli-contract-actions:
         patterns:
           - "*"
