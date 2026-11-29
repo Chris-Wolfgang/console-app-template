@@ -298,6 +298,8 @@ jobs:
         run: |
           dotnet restore
           dotnet new cwsubcmd    --ClassName ExportCommand -o Command
+          # -n alone names the class (#646); --alternative-name sets the command name (#647).
+          dotnet new cwsubcmd    -n ReportCommand -o Command --alternative-name rpt
           dotnet new cwsubcmdetl --ClassName ImportCommand -o Command
           dotnet new cwsubcmdetl --ClassName SyncCommand   -o Command --resilience
           # Pin to the versions the ETL pack declares (read in the previous step) so an
@@ -327,12 +329,12 @@ jobs:
           version_output="$(dotnet run --project SmokeApp.csproj -c Release --no-build -- --version)"
           echo "$version_output"
           echo "$version_output" | grep -qE '^0\.1\.0(\+[0-9a-f]+)?$' || { echo "::error::--version did not report the csproj Version 0.1.0"; exit 1; }
-          # All four commands should be auto-registered (sample + the three we added).
+          # All five commands should be auto-registered (sample + the four we added).
           # Match command-list lines ("  <name>   <description>") anchored at the
           # start rather than a bare substring, so a command name appearing inside a
           # description can't produce a false positive.
           help_output="$(dotnet run --project SmokeApp.csproj -c Release --no-build -- --help)"
-          for cmd in sample export import sync; do
+          for cmd in sample export import sync rpt; do
             echo "$help_output" | grep -qE "^[[:space:]]+${cmd}([[:space:]]|\$)" || { echo "::error::auto-registered '$cmd' subcommand missing from the --help command list"; exit 1; }
           done
           # Bare invocation (no subcommand) runs the root OnExecute, whose parameters
@@ -372,6 +374,40 @@ jobs:
           done
           # Same bare-invocation check for the --top-level entry point (#520).
           dotnet run --project SmokeAllOptions.csproj -c Release --no-build || { echo "::error::all-options bare invocation (no subcommand) exited $?"; exit 1; }
+
+      - name: Run the all-options app's commands, tests and contract scripts
+        # Building proves the generated code compiles; this runs it (#652). Same single
+        # row as the build step above. stdout must stay machine-readable with --otel
+        # (#644), a usage error must exit ExitCode.UsageError (1, #645) and an escaped
+        # exception must exit 10 and reach the log file (#643).
+        if: matrix.os == 'ubuntu-latest' && matrix.sdk == '10.0'
+        shell: bash
+        working-directory: ./smoke/smoke-all-options
+        run: |
+          app() { dotnet run --project SmokeAllOptions.csproj -c Release --no-build --no-launch-profile -- "$@"; }
+          # Parse stdout as JSON; on failure show what stdout and stderr held.
+          json_stdout() { app "$@" > json-out.txt 2> json-err.txt || true; python3 -c 'import json, sys; json.load(open(sys.argv[1]))' json-out.txt || { echo "--- stdout:"; cat json-out.txt; echo "--- stderr:"; cat json-err.txt; return 1; }; }
+          json_stdout health --json || { echo "::error::health --json stdout is not valid JSON"; exit 1; }
+          json_stdout cli-surface || { echo "::error::cli-surface stdout is not valid JSON"; exit 1; }
+          app sample AppSettings.json sample-out.txt | grep -q "Hello world!" || { echo "::error::sample did not run to completion"; exit 1; }
+          set +e
+          app bogus > /dev/null 2>&1; code=$?
+          set -e
+          [ "$code" -eq 1 ] || { echo "::error::an unrecognised argument exited $code, expected 1 (ExitCode.UsageError)"; exit 1; }
+          # Forced failure: break the bound config section in the build output and check
+          # the exit code and the Fatal entry in the file sink.
+          out=bin/Release/net10.0
+          sed -i 's/"SampleConfiguration"/"SampleConfigurationRenamed"/' "$out/AppSettings.json"
+          set +e
+          (cd "$out" && dotnet SmokeAllOptions.dll sample AppSettings.json crash-out.txt > /dev/null 2>&1); code=$?
+          set -e
+          [ "$code" -eq 10 ] || { echo "::error::a forced unhandled exception exited $code, expected 10 (ExitCode.UnhandledException)"; exit 1; }
+          grep -q 'FTL\] Unhandled exception' "$out"/logs/*.log || { echo "::error::the forced unhandled exception was not written to the log file"; exit 1; }
+          sed -i 's/"SampleConfigurationRenamed"/"SampleConfiguration"/' "$out/AppSettings.json"
+          dotnet test tests/SmokeAllOptions.Tests/SmokeAllOptions.Tests.csproj -c Release --no-build
+          dotnet test tests/SmokeAllOptions.IntegrationTests/SmokeAllOptions.IntegrationTests.csproj -c Release --no-build
+          bash cli-contract/check-cli-contract.sh --update
+          bash cli-contract/check-cli-contract.sh
 
   # ============================================================================
   # CHANGELOG: every PR that touches src/ must add a fragment under
