@@ -5,9 +5,10 @@
 	"identity": "Wolfgang.Template.Console.SubCommand",
 	"name": "Wolfgang Console SubCommand",
 	"shortName": "cwsubcmd",
-	"sourceName": "SubCommandTemplate",
+	"sourceName": "SubCommandTemplateItemName",
 	"description": "A preconfigured SubCommand for use with Wolfgang Console App Template",
 	"defaultName": "SubCommand",
+	"preferDefaultName": true,
 	"thirdPartyNotices": "https://github.com/Chris-Wolfgang/console-app-template/blob/main/THIRD-PARTY-NOTICES.md",
 	"macros": [
 	],
@@ -28,11 +29,19 @@
 	"symbols": {
 		"ClassName": {
 			"type": "parameter",
-			"description": "The name of the subcommand class",
-			"datatype": "text",
+			"description": "The name of the subcommand class. Defaults to the -n/--name value (SubCommand when neither is given)",
+			"datatype": "text"
+		},
+
+		"ResolvedClassName": {
+			"type": "generated",
+			"generator": "coalesce",
+			"parameters": {
+				"sourceVariableName": "ClassName",
+				"fallbackVariableName": "name"
+			},
 			"replaces": "SubCommandTemplate",
-			"fileRename": "SubCommandTemplate",
-			"defaultValue": "SubCommand"
+			"fileRename": "SubCommandTemplate"
 		},
 
 		"RootNamespaceBind": {
