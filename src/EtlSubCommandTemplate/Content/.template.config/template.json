@@ -5,9 +5,10 @@
 	"identity": "Wolfgang.Template.Console.ETLSubCommand",
 	"name": "Wolfgang Console ETL SubCommand",
 	"shortName": "cwsubcmdetl",
-	"sourceName": "EtlSubCommandTemplate",
+	"sourceName": "EtlSubCommandTemplateItemName",
 	"description": "A preconfigured SubCommand for use with Wolfgang Console App Template and configured for building ETLs using Wolfgang.Etl.Abstractions",
 	"defaultName": "EtlSubCommand",
+	"preferDefaultName": true,
 	"thirdPartyNotices": "https://github.com/Chris-Wolfgang/console-app-template/blob/main/THIRD-PARTY-NOTICES.md",
 	"macros": [
 	],
@@ -28,11 +29,19 @@
 	"symbols": {
 		"ClassName": {
 			"type": "parameter",
-			"description": "The name of the subcommand class",
-			"datatype": "text",
+			"description": "The name of the subcommand class. Defaults to the -n/--name value (EtlSubCommand when neither is given)",
+			"datatype": "text"
+		},
+
+		"ResolvedClassName": {
+			"type": "generated",
+			"generator": "coalesce",
+			"parameters": {
+				"sourceVariableName": "ClassName",
+				"fallbackVariableName": "name"
+			},
 			"replaces": "EtlSubCommandTemplate",
-			"fileRename": "EtlSubCommandTemplate",
-			"defaultValue": "EtlSubCommand"
+			"fileRename": "EtlSubCommandTemplate"
 		},
 
 		"RootNamespaceBind": {
