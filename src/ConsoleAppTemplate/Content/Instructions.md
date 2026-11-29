@@ -32,7 +32,8 @@ To view the list of TODOs, in Visual Studio, under the View menu, select Task Li
 
 ## Project  
 
-1. Set the version of .Net that you want to use
+1. The project targets .NET 10 (`<TargetFramework>net10.0</TargetFramework>` in the project file).
+   Change it there if you need a later version.
 1. Set the version number in the project file. See [Semver.org](https://semver.org/) 
    for more information on semantic versioning.  You can set the version number by
    right clicking on the project and selecting `Edit Project File` and changing the 
@@ -323,18 +324,20 @@ Log settings are in the config file starting in the `Serilog` section. This sect
 
 ### ``Using``
 
-**Possible values**: Any valid sink you have installed
+**Possible values**: The names of installed Serilog assemblies (sinks, enrichers, ...)
 
-**Default value**: [ "Serilog.Sinks.Console", "Serilog.Sinks.File" ]
+**Default value**: [ "Serilog.Sinks.Console", "Serilog.Sinks.File", "Serilog.Enrichers.Environment", "Serilog.Exceptions" ]
 
-This section is used to specify the sinks that you want to use. The template is configured to use 
-the Console and File sinks, but you don't have to. You can remove either or both. Although if you
-do not have any sinks defined nothing will be logged. You can add any other sinks that you would 
-like. A list of sinks can be found at https://github.com/serilog/serilog/wiki/provided-sinks
+This section names the assemblies that Serilog.Settings.Configuration loads to find the sinks
+and enrichers configured under `WriteTo` and `Enrich`. In a normal build it also discovers every
+installed `Serilog*` package from the app's dependencies on its own, so `Using` mostly matters
+where that discovery is not available (for example some single-file or trimmed publishes). Keep
+an entry here for each sink or enricher package you add. A list of sinks can be found at
+https://github.com/serilog/serilog/wiki/provided-sinks
 
 > [!TIP]
-> You can disable a sink temporarily by removing it from this list. You can still leave the
-> configuration in the `WriteTo` section, but it will not be used.
+> Removing an entry from this list does **not** disable the sink. To disable a sink, remove or
+> comment out its entry in the `WriteTo` section.
 
 
 
@@ -376,9 +379,9 @@ are configured for you as part of this template.
 
 
 > [!NOTE]
-> The `WriteTo` section configures the individual sinks, however, the sink must be
-> registered in the `Using` section. If it is not registered in the `Using` section,
-> or the appropriate package is not installed, the sink will not work.
+> The `WriteTo` section configures the individual sinks; each sink's package must be installed.
+> List the package in `Using` too, so the sink is still found where automatic assembly
+> discovery is not available. A sink with no entry in `WriteTo` is never used.
 
 
 ### `Enrich`
@@ -389,8 +392,8 @@ will depend on the enrichers you are using. The template registers `FromLogConte
 structured exception detail) and `WithEnvironmentName` (from
 [Serilog.Enrichers.Environment](https://github.com/serilog/serilog-enrichers-environment)),
 with `WithMachineName` and `WithEnvironmentUserName` from the same package commented out
-ready to enable. As with sinks, an enricher's package must be listed in the `Using`
-section or Serilog silently ignores it.
+ready to enable. As with sinks, list each enricher's package in the `Using` section as
+well, so it is still found where automatic assembly discovery is not available.
 
 ### `Properties`
 
