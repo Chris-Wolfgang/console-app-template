@@ -77,24 +77,35 @@ function Restore-LocalTools {
 # ============================================================================
 Write-Step "Step 1: Restore and Build (Release)"
 
-# This repo has no root .sln/.csproj — the solution lives at src/ConsoleAppTemplate.sln.
-# Pass it explicitly so the script is runnable from the repo root (otherwise dotnet
-# fails with MSB1003 "Specify a project or solution file").
-$SolutionPath = 'src/ConsoleAppTemplate.sln'
-
-dotnet restore $SolutionPath
-if ($LASTEXITCODE -ne 0) {
-    Write-Fail "Restore failed"
-    $failed += "Restore"
+# Mirror pr.yaml's "Restore and build all projects (Release)": restore and build every
+# *.csproj under src/, one at a time. src/ConsoleAppTemplate.sln does not list the
+# cwconsole companion projects (Content/tests/*, Content/benchmarks/*), so building the
+# solution would miss a break that CI catches.
+$projects = @(Get-ChildItem -Path 'src' -Recurse -Filter '*.csproj')
+if ($projects.Count -eq 0) {
+    Write-Fail "No projects found in src/"
+    $failed += "Build"
 }
 else {
-    dotnet build $SolutionPath --no-restore --configuration Release
-    if ($LASTEXITCODE -ne 0) {
-        Write-Fail "Build failed"
-        $failed += "Build"
+    $buildFailed = $false
+    foreach ($proj in $projects) {
+        dotnet restore $proj.FullName
+        if ($LASTEXITCODE -ne 0) {
+            Write-Fail "Restore failed for $($proj.Name)"
+            $failed += "Restore"
+            $buildFailed = $true
+            break
+        }
+        dotnet build $proj.FullName --no-restore --configuration Release
+        if ($LASTEXITCODE -ne 0) {
+            Write-Fail "Build failed for $($proj.Name)"
+            $failed += "Build"
+            $buildFailed = $true
+            break
+        }
     }
-    else {
-        Write-Pass "Build succeeded"
+    if (-not $buildFailed) {
+        Write-Pass "Build succeeded ($($projects.Count) projects)"
     }
 }
 
@@ -257,10 +268,12 @@ if (-not $SkipSecurity) {
         dotnet devskim analyze `
             --source-code . `
             --file-format text `
+            -E `
             --output-file devskim-results.txt `
-            --ignore-rule-ids DS176209 `
+            --ignore-rule-ids DS176209,DS137138 `
             --ignore-globs "**/api/**,**/CoverageReport/**,**/TestResults/**"
-        # Mirror pr.yaml, where a non-zero exit fails the DevSkim step.
+        # Same flags and ignored rules as pr.yaml. -E makes the exit code the number of
+        # findings, so a non-zero exit fails here exactly as it fails the DevSkim step in CI.
         $devskimExit = $LASTEXITCODE
         $devskimRan = ($devskimExit -eq 0)
     }
