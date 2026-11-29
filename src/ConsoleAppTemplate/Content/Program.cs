@@ -64,14 +64,19 @@ internal class Program
                         reloadOnChange: false
                     )
 
-                // UseSerilog
-                .UseSerilog((context, configuration) =>
+                // Serilog: the static Log.Logger is built from configuration here and owned by Main,
+                // not by the host. UseSerilog() with no logger and dispose: false routes
+                // Microsoft.Extensions.Logging to it without closing it when the host is disposed,
+                // so the catch blocks below can still log an exception that escaped a command.
+                // The finally block flushes and closes it.
+                .ConfigureServices((context, _) =>
                 {
-                    configuration
+                    Log.Logger = new LoggerConfiguration()
                         .ReadFrom.Configuration(context.Configuration)
                         .Enrich.WithProperty("Version", GetVersion())
-                        ;
+                        .CreateLogger();
                 })
+                .UseSerilog()
 
 #if (otel)
                 // OpenTelemetry tracing + metrics (see Framework/OpenTelemetryHostBuilderExtensions).
