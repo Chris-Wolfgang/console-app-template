@@ -162,7 +162,7 @@
 		"otel": {
 			"type": "parameter",
 			"datatype": "bool",
-			"description": "Include OpenTelemetry tracing + metrics (console exporter by default; OTLP endpoint configurable via AppSettings).",
+			"description": "Include OpenTelemetry tracing + metrics (OTLP endpoint configurable via AppSettings; console exporter opt-in).",
 			"defaultValue": "false"
 		},
 

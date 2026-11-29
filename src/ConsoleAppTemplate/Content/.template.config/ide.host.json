@@ -29,6 +29,55 @@
                 "text": "Response file support"
             },
             "isVisible": true
+        },
+        {
+            "id": "HealthCheck",
+            "name": {
+                "text": "Include a health subcommand"
+            },
+            "isVisible": true
+        },
+        {
+            "id": "unit-tests",
+            "name": {
+                "text": "Include a unit-test project"
+            },
+            "isVisible": true
+        },
+        {
+            "id": "integration-tests",
+            "name": {
+                "text": "Include an integration-test project"
+            },
+            "isVisible": true
+        },
+        {
+            "id": "benchmarks",
+            "name": {
+                "text": "Include a benchmarks project"
+            },
+            "isVisible": true
+        },
+        {
+            "id": "cli-contract",
+            "name": {
+                "text": "Include the CLI-contract (cli-surface) files"
+            },
+            "isVisible": true
+        },
+        {
+            "id": "otel",
+            "name": {
+                "text": "Include OpenTelemetry tracing and metrics"
+            },
+            "isVisible": true
+        },
+        {
+            "id": "top-level",
+            "name": {
+                "text": "Use top-level statements"
+            },
+            "isVisible": true
         }
     ]
 }
