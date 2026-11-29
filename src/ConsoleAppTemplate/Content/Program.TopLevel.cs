@@ -25,14 +25,16 @@ try
                 reloadOnChange: false
             )
 
-        // UseSerilog
-        .UseSerilog((context, configuration) =>
+        // Serilog: this entry point owns Log.Logger (UseSerilog() does not close it with the host),
+        // so the catch blocks below can still log an escaped exception; the finally block closes it.
+        .ConfigureServices((context, _) =>
         {
-            configuration
+            Log.Logger = new LoggerConfiguration()
                 .ReadFrom.Configuration(context.Configuration)
                 .Enrich.WithProperty("Version", GetVersion())
-                ;
+                .CreateLogger();
         })
+        .UseSerilog()
 
 #if (otel)
         // OpenTelemetry tracing + metrics (see Framework/OpenTelemetryHostBuilderExtensions).
