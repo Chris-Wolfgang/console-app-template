@@ -47,6 +47,9 @@ You can contribute in several ways:
    - Generating a project from each template and building it (the smoke matrix and the snapshot check)
    - Checking code style and linting
    - Running static analysis with multiple static analyzers (see list below)
+   - Checking for a changelog fragment: a PR that changes `src/` must add a file under
+     `changelog/unreleased/` (see `changelog/unreleased/README.md`) or carry the
+     `no-changelog` label
 
    **It is important to make sure that all CI steps pass before your PR can be merged.**
    - If any CI step fails, please review the error messages and update your PR as needed.
@@ -58,7 +61,7 @@ You can contribute in several ways:
 
 This project maintains **extremely high code quality standards** through multiple layers of static analysis and automated enforcement.
 
-### The 5 Analyzers
+### The 6 Analyzers
 
 The console template content project (`src/ConsoleAppTemplate/Content/ConsoleAppTemplate.csproj` — the same `.csproj` a generated `cwconsole` app gets) is analyzed by these tools during build:
 
@@ -85,6 +88,9 @@ The console template content project (`src/ConsoleAppTemplate/Content/ConsoleApp
    - Security vulnerability detection
    - Code smell identification
 
+6. **Microsoft.CodeAnalysis.BannedApiAnalyzers**
+   - Enforces the async-first rules in `BannedSymbols.txt` (RS0030, see below)
+
 The native-AOT content project (`src/AotConsoleTemplate/Content/AotConsoleTemplate.csproj`) references Meziantou, Sonar and the banned-API analyzer only; the template-pack `.csproj` files contain no code.
 
 ### Async-First Guidelines
@@ -108,12 +114,10 @@ await Task.WhenAll(tasks);
 // Banned
 File.ReadAllText(path);
 stream.Read(buffer, 0, count);
-streamReader.ReadLine();
 
 // Required
 await File.ReadAllTextAsync(path);
 await stream.ReadAsync(buffer, 0, count);
-await streamReader.ReadLineAsync();
 ```
 
 #### ❌ Thread Blocking
@@ -177,7 +181,7 @@ This repo has no `dotnet test` projects (it is a `dotnet new` template pack — 
   bash tests/snapshots/snapshot.sh --update   # regenerate the goldens after an intended change
   ```
 
-- **Smoke matrix** — the `Template Smoke (...)` jobs in `pr.yaml` pack every template, install it into an isolated hive, generate a project per option set and build it in Release (where warnings are errors). To reproduce one cell locally: `dotnet pack` the template pack, `dotnet new install` the `.nupkg`, `dotnet new cwconsole -n SmokeApp`, `dotnet build -c Release`.
+- **Smoke matrix** — the `Template Smoke (...)` jobs in `pr.yaml` pack `cwconsole`, `cwsubcmd` and `cwsubcmdetl` (`cwconsole-aot` has its own `aot-smoke.yml`), install them into the runner's template hive, generate a project per option set and build it in Release (where warnings are errors). To reproduce one cell locally: `dotnet pack` the template pack, `dotnet new install` the `.nupkg`, `dotnet new cwconsole -n SmokeApp`, `dotnet build -c Release`.
 
 ### Code Formatting
 

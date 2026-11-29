@@ -74,7 +74,7 @@ See the [NuGet package page](https://www.nuget.org/packages/Wolfgang.Template.Co
 - **Dependency Injection:** Built-in .NET DI with easy configuration.
 - **Flexible Configuration:** Supports single or environment-specific JSON configuration files.
 - **Error Handling:** Robust error catching and exit codes for integration in automation pipelines.
-- **Analyzer Enforcement:** Generated projects ship with AsyncFixer, Meziantou, Roslynator, and Sonar analyzers enabled, with warnings treated as errors in Release builds.
+- **Analyzer Enforcement:** Generated projects ship with AsyncFixer, Meziantou, Roslynator, Sonar and the banned-API (async-first) analyzers enabled, on top of the SDK's built-in analyzers, with warnings treated as errors in Release builds.
 - **Optional companion projects:** Generate with `--unit-tests`, `--integration-tests`, and/or `--benchmarks` to scaffold a matching xUnit unit-test project, an xUnit integration-test project, and a BenchmarkDotNet project — each referencing the app (with `InternalsVisibleTo` so internal types are reachable).
 - **Optional CLI-contract snapshot:** Generate with `--cli-contract` to add a `cli-surface` subcommand that emits a deterministic JSON manifest of your published CLI arguments, plus a baseline-diff script and CI workflow that fail the build when a rename/removal breaks that contract.
 - **Optional OpenTelemetry:** Generate with `--otel` to wire OpenTelemetry tracing + metrics: set `OpenTelemetry:OtlpEndpoint` in AppSettings to export via OTLP to Jaeger, Grafana, Azure Monitor, etc., or `OpenTelemetry:ConsoleExporter` to `true` to print telemetry to stdout while developing (off by default so it does not mix into command output).
@@ -260,8 +260,9 @@ See [Instructions.md](src/ConsoleAppTemplate/Content/Instructions.md) for detail
 This repo runs [OpenSSF Scorecard](https://scorecard.dev/) (weekly + on push to `main`)
 to grade its security posture — branch protection, pinned dependencies, token
 permissions, dangerous-workflow patterns, and more. Results upload as SARIF to
-**Security → Code scanning**, alongside the other scanners (gitleaks, CodeQL, DevSkim,
-InspectCode, and zizmor for workflow security).
+**Security → Code scanning**, alongside the other scanners that upload SARIF (CodeQL,
+InspectCode, Semgrep OSS, and zizmor for workflow security). gitleaks and DevSkim also run
+on every PR, but report in the job log rather than as SARIF.
 
 - **Target score floor:** **≥ 7.0 / 10.** Investigate and address any check that
   drops the aggregate below that; the per-check breakdown is in Code Scanning.
@@ -309,7 +310,7 @@ pwsh ./scripts/format.ps1
 pwsh ./scripts/build-pr.ps1
 ```
 
-There are no `dotnet test` projects in `src/ConsoleAppTemplate.sln` — this is a template pack. The tests are the snapshot check above and the CI smoke matrix in `pr.yaml`, which packs every template, installs it, generates a project per option set and builds it.
+There are no `dotnet test` projects in `src/ConsoleAppTemplate.sln` — this is a template pack. The tests are the snapshot check above and the CI smoke matrix in `pr.yaml`, which packs `cwconsole`, `cwsubcmd` and `cwsubcmdetl`, installs them, generates a project per option set and builds it (`cwconsole-aot` is covered by `aot-smoke.yml`).
 
 The smoke matrix covers five legs with the documented minimum SDK (10.0): Linux x64 (`ubuntu-latest`), Linux ARM64 (`ubuntu-24.04-arm`), Windows x64 (`windows-latest`), Windows ARM64 (`windows-11-arm`) and macOS ARM64 (`macos-latest`). The generated app targets net10.0, so every leg builds and runs that one TFM.
 
