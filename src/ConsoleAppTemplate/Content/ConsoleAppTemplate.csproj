@@ -15,12 +15,8 @@
          S125          - the guidance comments include example code blocks
          MA0004/CA2007 - console apps have no SynchronizationContext, so ConfigureAwait(false)
                          is unnecessary (Meziantou's MA0004 and the built-in .NET CA2007 are the
-                         same rule; CA2007 is enabled by default on newer SDKs)
-         CS9057        - McMaster.Extensions.CommandLineUtils ships a source generator built
-                         against the newest Roslyn (.NET 10 SDK); the .NET 8 SDK's older compiler
-                         skips it with this warning. The template uses reflection-based command
-                         parsing, not the generator, so skipping it is harmless. No-op on .NET 10. -->
-    <NoWarn>$(NoWarn);MA0026;S1135;S1144;S125;MA0004;CA2007;CS9057</NoWarn>
+                         same rule; CA2007 is enabled by default on newer SDKs) -->
+    <NoWarn>$(NoWarn);MA0026;S1135;S1144;S125;MA0004;CA2007</NoWarn>
   <Version>0.1.0</Version>
   <LangVersion>latest</LangVersion>
   <Copyright>Copyright {copyright year} {author}</Copyright>
@@ -83,9 +79,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
-    <!-- Banned-API analyzer (RS0030): enforces the async-first rules in BannedSymbols.txt.
-         3.3.4 is the last build that loads on the .NET 8 SDK's compiler; newer majors need a
-         newer Roslyn and would be skipped there (CS9057). -->
+    <!-- Banned-API analyzer (RS0030): enforces the async-first rules in BannedSymbols.txt. -->
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
