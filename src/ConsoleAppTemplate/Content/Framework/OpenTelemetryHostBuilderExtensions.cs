@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenTelemetry.Metrics;
@@ -7,9 +8,11 @@ using OpenTelemetry.Trace;
 namespace ConsoleAppTemplate.Framework;
 
 /// <summary>
-/// Wires OpenTelemetry tracing + metrics into the host. A console exporter is
-/// configured by default; set <c>OpenTelemetry:OtlpEndpoint</c> in AppSettings to
-/// also export via OTLP (Jaeger, Grafana, Azure Monitor, Datadog, …).
+/// Wires OpenTelemetry tracing + metrics into the host. Set <c>OpenTelemetry:OtlpEndpoint</c>
+/// in AppSettings to export via OTLP (Jaeger, Grafana, Azure Monitor, Datadog, …). Set
+/// <c>OpenTelemetry:ConsoleExporter</c> to <c>true</c> to also print spans and metrics with the
+/// console exporter - off by default because that exporter writes to stdout, which would mix
+/// telemetry into command output such as <c>health --json</c> or <c>cli-surface</c>.
 /// </summary>
 /// <remarks>
 /// This file is only generated when the template is created with <c>--otel</c>
@@ -41,12 +44,18 @@ internal static class OpenTelemetryHostBuilderExtensions
                 );
             }
 
+            var consoleExporter = context.Configuration.GetValue("OpenTelemetry:ConsoleExporter", defaultValue: false);
+
             services.AddOpenTelemetry()
                 .ConfigureResource(resource => resource.AddService(Telemetry.ServiceName))
                 .WithTracing(tracing =>
                 {
                     tracing.AddSource(Telemetry.ServiceName);
-                    tracing.AddConsoleExporter();
+                    if (consoleExporter)
+                    {
+                        tracing.AddConsoleExporter();
+                    }
+
                     if (otlpUri is not null)
                     {
                         tracing.AddOtlpExporter(exporter => exporter.Endpoint = otlpUri);
@@ -55,7 +64,11 @@ internal static class OpenTelemetryHostBuilderExtensions
                 .WithMetrics(metrics =>
                 {
                     metrics.AddMeter(Telemetry.ServiceName);
-                    metrics.AddConsoleExporter();
+                    if (consoleExporter)
+                    {
+                        metrics.AddConsoleExporter();
+                    }
+
                     if (otlpUri is not null)
                     {
                         metrics.AddOtlpExporter(exporter => exporter.Endpoint = otlpUri);
