@@ -105,11 +105,11 @@ jobs:
           persist-credentials: false
 
       - name: Setup .NET
+        # Every project under src/ targets net10.0 or netstandard2.0 (#610), so
+        # SDK 10 alone builds and packs them all (#650).
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
-            8.0.x
-            9.0.x
             10.0.x
 
       - name: Restore and build all projects (Release)
@@ -171,9 +171,8 @@ jobs:
   #
   # The generated project is a different build environment than this repo:
   # no .editorconfig (analyzer DEFAULT severities apply), the user's SDK
-  # (LangVersion=latest resolves per SDK - a C# 13 escape broke .NET 8 SDK
-  # users while the repo built fine on SDK 10), and Release builds treat
-  # warnings as errors. This matrix packs the console template, installs
+  # (LangVersion=latest resolves per SDK, so a newer SDK can accept code an
+  # older 10.0 band rejects), and Release builds treat warnings as errors. This matrix packs the console template, installs
   # it, instantiates a project and builds/runs it the way a user would.
   # SDK 10 (the documented minimum: the generated app targets net10.0, #610)
   # runs on Linux, Windows and macOS (ARM64), plus Linux ARM64 and Windows ARM64.
