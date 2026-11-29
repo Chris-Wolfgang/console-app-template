@@ -1,4 +1,6 @@
-# {description}
+# AotConsoleTemplate
+
+{description}
 
 A native-AOT-ready console application generated from the Wolfgang **cwconsole-aot** template.
 
