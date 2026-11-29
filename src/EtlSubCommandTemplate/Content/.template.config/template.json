@@ -65,6 +65,11 @@
 			"defaultValue": "<you can specify an alternative name>"
 		},
 
+		"HasAlternativeName": {
+			"type": "computed",
+			"value": "(alternative-name != \"<you can specify an alternative name>\")"
+		},
+
 		"description": {
 			"type": "parameter",
 			"datatype": "string",
