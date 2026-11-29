@@ -15,9 +15,9 @@ namespace ConsoleAppTemplate.Framework;
 /// activity?.SetTag("item.count", count);
 /// Telemetry.ItemsProcessed.Add(count);
 /// </code></example>
-/// The console exporter prints spans/metrics to stdout by default; set
-/// <c>OpenTelemetry:OtlpEndpoint</c> in AppSettings to also export via OTLP
-/// (Jaeger, Grafana, Azure Monitor, Datadog, …).
+/// Set <c>OpenTelemetry:OtlpEndpoint</c> in AppSettings to export via OTLP (Jaeger, Grafana,
+/// Azure Monitor, Datadog, …), or <c>OpenTelemetry:ConsoleExporter</c> to <c>true</c> to print
+/// spans/metrics to stdout while developing.
 /// </remarks>
 internal static class Telemetry
 {
