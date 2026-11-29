@@ -23,6 +23,16 @@ namespace {DefaultNamespace}.Command;
 /// between 10 ms and 24 h, <see cref="CircuitBreakerMinimumThroughput"/> at least 2 and
 /// <see cref="CircuitBreakerFailureRatio"/> between 0 and 1 - and throws a ValidationException otherwise.
 /// </summary>
+/// <remarks>
+/// The circuit breaker only evaluates once <see cref="CircuitBreakerMinimumThroughput"/> attempts
+/// are recorded in its sampling window, and the pipeline is built once per command run. While the
+/// pipeline wraps the whole extract -> transform -> load pass, one run makes at most
+/// <see cref="MaxRetryAttempts"/> + 1 attempts, so with the defaults (3 retries, throughput 5) the
+/// breaker never opens. It starts to matter when you move the pipeline inside your extractor or
+/// loader around individual remote calls (many attempts per run), or when you raise
+/// <see cref="MaxRetryAttempts"/> so that <see cref="MaxRetryAttempts"/> + 1 is at least
+/// <see cref="CircuitBreakerMinimumThroughput"/>.
+/// </remarks>
 internal record ResilienceOptions
 {
     // The setters are invoked by Microsoft.Extensions.Configuration binding via reflection.
@@ -40,7 +50,11 @@ internal record ResilienceOptions
     /// <summary>Failure ratio (0..1) within the sampling window that opens the circuit.</summary>
     public double CircuitBreakerFailureRatio { get; init; } = 0.5;
 
-    /// <summary>Minimum attempts within the sampling window before the ratio is evaluated.</summary>
+    /// <summary>
+    /// Minimum attempts within the sampling window before the ratio is evaluated. Must be
+    /// reachable (see the remarks on <see cref="ResilienceOptions"/>): around the whole ETL pass a
+    /// run makes at most <see cref="MaxRetryAttempts"/> + 1 attempts.
+    /// </summary>
     public int CircuitBreakerMinimumThroughput { get; init; } = 5;
 
     /// <summary>Length of the window over which the failure ratio is measured.</summary>
