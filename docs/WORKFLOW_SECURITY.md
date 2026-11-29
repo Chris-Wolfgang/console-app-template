@@ -21,6 +21,10 @@ PRs and were removed here in [ADR 0005](adr/0005-pr-trigger-pull-request.md). Do
 reintroduce them when re-syncing `pr.yaml` from the template; if this repo ever
 accepts fork PRs, revisit that ADR first.
 
+For the same reason `scorecard.yaml` here does **not** suppress Scorecard's
+`DangerousWorkflowID` rule (repo-template does, to excuse its `pull_request_target`
+design). Keep it out of `SUPPRESSED_RULES` when re-syncing `scorecard.yaml`.
+
 Under `pull_request` the `GITHUB_TOKEN` is read-only for the PR run, secrets are not
 exposed to code from a fork, and a PR cannot grant itself more than the permissions
 declared in the workflow file it ships.
