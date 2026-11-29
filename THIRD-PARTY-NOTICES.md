@@ -22,10 +22,38 @@ Projects generated from the templates in this repository reference the following
 
 | Package | License |
 |---------|---------|
-| [AsyncFixer](https://www.nuget.org/packages/AsyncFixer) | MIT |
+| [AsyncFixer](https://www.nuget.org/packages/AsyncFixer) | Apache-2.0 |
 | [Meziantou.Analyzer](https://www.nuget.org/packages/Meziantou.Analyzer) | MIT |
 | [Microsoft.CodeAnalysis.BannedApiAnalyzers](https://www.nuget.org/packages/Microsoft.CodeAnalysis.BannedApiAnalyzers) | MIT |
 | [Roslynator.Analyzers](https://www.nuget.org/packages/Roslynator.Analyzers) | Apache-2.0 |
+| [SonarAnalyzer.CSharp](https://www.nuget.org/packages/SonarAnalyzer.CSharp) | LGPL-3.0-only |
+
+### Optional packages (added only by the option shown)
+
+| Option | Package | Purpose | License |
+|--------|---------|---------|---------|
+| `--otel` | [OpenTelemetry.Extensions.Hosting](https://www.nuget.org/packages/OpenTelemetry.Extensions.Hosting) | OpenTelemetry generic-host integration | Apache-2.0 |
+| `--otel` | [OpenTelemetry.Exporter.Console](https://www.nuget.org/packages/OpenTelemetry.Exporter.Console) | Console exporter for traces and metrics | Apache-2.0 |
+| `--otel` | [OpenTelemetry.Exporter.OpenTelemetryProtocol](https://www.nuget.org/packages/OpenTelemetry.Exporter.OpenTelemetryProtocol) | OTLP exporter | Apache-2.0 |
+| `--unit-tests`, `--integration-tests` | [Microsoft.NET.Test.Sdk](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk) | Test host (test projects only) | MIT |
+| `--unit-tests`, `--integration-tests` | [xunit](https://www.nuget.org/packages/xunit) | Test framework (test projects only) | Apache-2.0 |
+| `--unit-tests`, `--integration-tests` | [xunit.runner.visualstudio](https://www.nuget.org/packages/xunit.runner.visualstudio) | Test runner (test projects only) | Apache-2.0 |
+| `--benchmarks` | [BenchmarkDotNet](https://www.nuget.org/packages/BenchmarkDotNet) | Benchmarks (benchmark project only) | MIT |
+
+## Wolfgang.Template.Console.Aot (`cwconsole-aot`)
+
+| Package | Purpose | License |
+|---------|---------|---------|
+| [System.CommandLine](https://www.nuget.org/packages/System.CommandLine) | AOT-compatible command-line parsing | MIT |
+| [Microsoft.Extensions.Hosting](https://www.nuget.org/packages/Microsoft.Extensions.Hosting) | Generic host, dependency injection, configuration | MIT |
+| [Microsoft.Extensions.Configuration.Binder](https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Binder) | Configuration binding (source-generated binder) | MIT |
+
+### Analyzers (build-time only, `PrivateAssets=all` — not shipped with the application)
+
+| Package | License |
+|---------|---------|
+| [Meziantou.Analyzer](https://www.nuget.org/packages/Meziantou.Analyzer) | MIT |
+| [Microsoft.CodeAnalysis.BannedApiAnalyzers](https://www.nuget.org/packages/Microsoft.CodeAnalysis.BannedApiAnalyzers) | MIT |
 | [SonarAnalyzer.CSharp](https://www.nuget.org/packages/SonarAnalyzer.CSharp) | LGPL-3.0-only |
 
 ## Wolfgang.Template.Console.Subcommand (`cwsubcmd`)
