@@ -24,7 +24,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="**\*" Exclude="**\bin\**;**\obj\**;**\.vs\**;**\.git\**;" />
+    <Content Include="Content\**\*" Exclude="Content\**\bin\**;Content\**\obj\**;Content\**\.vs\**;Content\**\.git\**" />
     <Compile Remove="**\*" />
   </ItemGroup>
 
