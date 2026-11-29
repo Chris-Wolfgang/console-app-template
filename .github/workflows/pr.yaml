@@ -384,9 +384,11 @@ jobs:
         shell: bash
         working-directory: ./smoke/smoke-all-options
         run: |
-          app() { dotnet run --project SmokeAllOptions.csproj -c Release --no-build -- "$@"; }
-          app health --json 2>/dev/null | python3 -c 'import json, sys; json.load(sys.stdin)' || { echo "::error::health --json stdout is not valid JSON"; exit 1; }
-          app cli-surface 2>/dev/null | python3 -c 'import json, sys; json.load(sys.stdin)' || { echo "::error::cli-surface stdout is not valid JSON"; exit 1; }
+          app() { dotnet run --project SmokeAllOptions.csproj -c Release --no-build --no-launch-profile -- "$@"; }
+          # Parse stdout as JSON; on failure show what stdout and stderr held.
+          json_stdout() { app "$@" > json-out.txt 2> json-err.txt || true; python3 -c 'import json, sys; json.load(open(sys.argv[1]))' json-out.txt || { echo "--- stdout:"; cat json-out.txt; echo "--- stderr:"; cat json-err.txt; return 1; }; }
+          json_stdout health --json || { echo "::error::health --json stdout is not valid JSON"; exit 1; }
+          json_stdout cli-surface || { echo "::error::cli-surface stdout is not valid JSON"; exit 1; }
           app sample AppSettings.json sample-out.txt | grep -q "Hello world!" || { echo "::error::sample did not run to completion"; exit 1; }
           set +e
           app bogus > /dev/null 2>&1; code=$?
