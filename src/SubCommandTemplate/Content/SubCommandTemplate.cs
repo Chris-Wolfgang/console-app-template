@@ -8,8 +8,12 @@ namespace {DefaultNamespace}.Command;
 
 [Command
 (
+#if (HasAlternativeName)
+    Name = "{alternative-name}",
+#else
     // TODO You can override the default name for the command by uncommenting the line below
-    // Name = "{alternative-name}"
+    // Name = "my-command",
+#endif
 
     // TODO Add a description for your command
     Description = "{command-description}",
