@@ -65,6 +65,9 @@ You can add additional values to this class.
 
 The template wraps the contents of Main in a try/catch block which will catch any unhandled exceptions and log
 them to any defined sinks, write the exception directly to the console and return `ExitCode.UnhandledException`.
+A command line that cannot be used - an unrecognised command or argument, or a failed validation attribute such
+as `[Required]` or `[Range]` - is not treated as a crash: the message goes to stderr and the app returns
+`ExitCode.UsageError` (1).
 
 
 

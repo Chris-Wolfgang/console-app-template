@@ -105,7 +105,7 @@ internal class Program
         }
         catch (Exception e)
         {
-            return await HandleUnhandledAsync(e);
+            return e is CommandParsingException usage ? await HandleUsageErrorAsync(usage) : await HandleUnhandledAsync(e);
         }
         finally
         {
@@ -123,6 +123,19 @@ internal class Program
     {
         Log.Logger.Warning(e, "Canceled");
         return ExitCode.Canceled;
+    }
+
+
+
+    /// <summary>
+    /// Reports a command line that could not be parsed (for example an unrecognised command or
+    /// argument): the message goes to stderr and the process exits with
+    /// <see cref="ExitCode.UsageError"/>, not as an unhandled exception.
+    /// </summary>
+    private static async Task<int> HandleUsageErrorAsync(CommandParsingException e)
+    {
+        await Console.Error.WriteLineAsync(e.Message);
+        return ExitCode.UsageError;
     }
 
 
