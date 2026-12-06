@@ -59,9 +59,10 @@ inline with `${{ }}`.
 
 ### Scanners that run on every PR
 
-`pr.yaml` runs gitleaks (secrets), DevSkim and ReSharper InspectCode (SARIF uploaded
-to Code Scanning); `semgrep.yaml`, `scorecard.yaml` and the generated-output
-`snapshot.yml` run alongside. The branch ruleset on `main` requires the PR checks
+`pr.yaml` runs gitleaks (secrets), DevSkim (results in the job log and an artifact)
+and ReSharper InspectCode (SARIF uploaded to Code Scanning); `semgrep.yaml` and the
+generated-output `snapshot.yml` run alongside. `scorecard.yaml` is not per-PR: it runs
+on pushes to `main`, weekly, on branch-protection changes and on demand. The branch ruleset on `main` requires the PR checks
 to pass, so a PR cannot be merged with a failing or missing gate.
 
 ## Reviewing a workflow change

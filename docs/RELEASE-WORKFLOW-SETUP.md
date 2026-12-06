@@ -90,13 +90,23 @@ The workflow triggers automatically when the release is published.
 2. **Job 2: pack-and-validate** (2-5 minutes)
    - Packs NuGet packages
    - Performs smoke test installation
-   - Uploads packages as artifacts
+   - Generates the SBOM (CycloneDX), writes `SHA256SUMS.txt` and `BUILD-MANIFEST.txt`,
+     and attests build provenance for the packages
+   - Uploads packages and the provenance bundle as artifacts
    - ✅ Auto-passes if packages are valid
+
+   **verify-docs-build** runs after it and skips with a notice here (no `docfx_project/docfx.json`).
 
 3. **Job 3: publish-nuget** (1-2 minutes)
    - Logs in via OIDC trusted publishing (`NuGet/login` → temporary key)
    - Publishes packages to NuGet.org automatically
    - ✅ Auto-completes if the trusted-publishing policy matches this repo/workflow
+
+4. **Job 4: update-release-artifacts** (under a minute)
+   - Attaches the packages, SBOM, `SHA256SUMS.txt`, `BUILD-MANIFEST.txt` and the provenance
+     bundle to the GitHub Release (the only job with `contents: write`)
+
+`trigger-docs` runs only when a DocFX project exists, so it is skipped here.
 
 ### Monitoring the Workflow
 
@@ -182,21 +192,32 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 │  • NuGet/login (OIDC → temporary key)                       │
 │  • Publish to NuGet.org automatically                       │
 └─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Job 4: update-release-artifacts (Ubuntu)                   │
+│  • Attach packages, SBOM, SHA256SUMS.txt,                   │
+│    BUILD-MANIFEST.txt and provenance to the Release         │
+└─────────────────────────────────────────────────────────────┘
 ```
+
+Job 2 also generates the SBOM, `SHA256SUMS.txt`, `BUILD-MANIFEST.txt` and the build
+provenance attestation. `verify-docs-build` (between jobs 2 and 3) and `trigger-docs`
+skip here because there is no DocFX project.
 
 ## Key Improvements Over Previous Workflow
 
 | Issue | Before | After |
 |-------|--------|-------|
-| **Framework Coverage** | Default framework only | All frameworks (net5.0-10.0, net462-481) |
-| **Code Coverage** | Not enforced | 90% threshold enforced |
+| **Framework Coverage** | Default framework only | Not applicable here: no test projects (the release.yaml test and coverage steps skip) |
+| **Code Coverage** | Not enforced | Not applicable here: no test projects |
 | **Package Validation** | None | Smoke test installation |
 | **Deployment** | Incomplete publish script | Automatic publishing after validation |
-| **Secret Validation** | None | Validates before publishing |
+| **Secret Validation** | None | No publishing secret: OIDC trusted publishing (`NuGet/login`) |
 | **GitHub Releases** | Not used as trigger | Workflow triggered by published release |
 | **Build Efficiency** | Duplicate builds in each job | Build once per job with dependencies |
 | **Test Logging** | No logger parameter | Console logging with verbosity |
-| **Permissions** | Read-only | Write access for releases |
+| **Permissions** | Read-only | `contents: read` by default; only `update-release-artifacts` (and `trigger-docs`, when a DocFX project exists) get `contents: write` |
 
 ## Support
 

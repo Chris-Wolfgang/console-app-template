@@ -312,7 +312,7 @@ pwsh ./scripts/format.ps1
 pwsh ./scripts/build-pr.ps1
 ```
 
-There are no `dotnet test` projects in `src/ConsoleAppTemplate.sln` — this is a template pack. The tests are the snapshot check above and the CI smoke matrix in `pr.yaml`, which packs `cwconsole`, `cwsubcmd` and `cwsubcmdetl`, installs them, generates a project per option set and builds it (`cwconsole-aot` is covered by `aot-smoke.yml`).
+There are no `dotnet test` projects in `src/ConsoleAppTemplate.sln` — this is a template pack. The tests are the snapshot check above and the CI smoke matrix in `pr.yaml`, which packs `cwconsole`, `cwsubcmd` and `cwsubcmdetl`, installs them, generates a project per option set and builds it; the all-options leg also runs the commands, `dotnet test` and the cli-contract scripts (`cwconsole-aot` is covered by `aot-smoke.yml`).
 
 The smoke matrix covers five legs with the documented minimum SDK (10.0): Linux x64 (`ubuntu-latest`), Linux ARM64 (`ubuntu-24.04-arm`), Windows x64 (`windows-latest`), Windows ARM64 (`windows-11-arm`) and macOS ARM64 (`macos-latest`). The generated app targets net10.0, so every leg builds and runs that one TFM.
 
