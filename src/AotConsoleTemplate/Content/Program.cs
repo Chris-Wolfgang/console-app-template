@@ -12,7 +12,11 @@ using Microsoft.Extensions.Logging;
 //
 //     dotnet publish -c Release -r linux-x64
 //
-// The host builder loads appsettings.json (+ environment variables + command line).
+// The host builder loads appsettings.json (+ environment variables). The command line is
+// deliberately NOT passed to it: System.CommandLine owns the arguments, and the host's
+// command-line configuration provider would throw on short options written as `-n=value`
+// and copy every `--option value` into configuration, where a name like `--environment`
+// would change host behaviour.
 // The content root defaults to the current directory, so a binary started from anywhere
 // else would silently run on default settings; point it at the folder holding the binary,
 // which is where the build copies appsettings.json.
@@ -20,7 +24,6 @@ var builder = Host.CreateApplicationBuilder
 (
     new HostApplicationBuilderSettings
     {
-        Args = args,
         ContentRootPath = AppContext.BaseDirectory,
     }
 );
