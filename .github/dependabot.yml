@@ -101,3 +101,34 @@ updates:
       generated-cli-contract-actions:
         patterns:
           - "*"
+
+  # Keep the hash-pinned pip tooling (zizmor, semgrep) under .github/requirements
+  # up to date. Without this the --require-hashes pins never move, leaving both
+  # tools frozen at whatever version was current when they were pinned;
+  # Dependabot regenerates the hashes along with the versions (#712).
+  # (.config/dotnet-tools.json needs no entry: the nuget entries above already
+  # pick it up, see the dependabot/nuget/dot-config/... branch of #689.)
+  - package-ecosystem: "pip"
+    directory: "/.github/requirements"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+    groups:
+      pip-tooling:
+        patterns:
+          - "*"
+    ignore:
+      # semgrep.txt is compiled by uv with `--override semgrep.overrides.txt`, which forces newer
+      # mcp / opentelemetry releases than semgrep itself pins. Dependabot's pip resolver has no
+      # notion of an override, so every attempt to bump semgrep or a package in the overridden
+      # OpenTelemetry family fails (repo-template runs 42162259409 and 42889886810) and leaves a red
+      # "Dependabot Updates" run. They move only by regenerating, from .github/requirements:
+      #   uv pip compile --universal --generate-hashes --upgrade --override semgrep.overrides.txt semgrep.in -o semgrep.txt
+      # Dependabot bumps only direct pins, so semgrep's transitive pins also need that command.
+      - dependency-name: "semgrep"
+      - dependency-name: "opentelemetry-*"
+      # semgrep imports mcp.server.fastmcp, which mcp 2.x removed; keep the override on 1.x.
+      - dependency-name: "mcp"
+        update-types: ["version-update:semver-major"]
