@@ -534,8 +534,23 @@ jobs:
           dotnet restore src/ConsoleAppTemplate.sln
           dotnet build src/ConsoleAppTemplate.sln -c Release --no-restore
 
-      - name: Install JetBrains.ReSharper.GlobalTools
-        run: dotnet tool install -g JetBrains.ReSharper.GlobalTools
+      - name: Install JetBrains.ReSharper.GlobalTools (version pinned by the tool manifest)
+        # The version comes from .config/dotnet-tools.json (pinned, Dependabot-bumped) -
+        # never installed unversioned - but it is installed as a GLOBAL tool rather than
+        # run through `dotnet tool restore` / `dotnet jb`: the SDK launches a local tool
+        # with `--roll-forward Major`, and JetBrains' runtimeconfig pins its framework as
+        # the 4-part "8.0.0.0", which hostfxr mis-compares in that mode and resolves to
+        # the OLDEST runtime on the machine -> FileLoadException. The global shim honours
+        # the config's own rollForward and works. (Same as repo-template's pr.yaml.)
+        shell: bash
+        run: |
+          version=$(jq -r '.tools["jetbrains.resharper.globaltools"].version' .config/dotnet-tools.json)
+          if [ -z "$version" ] || [ "$version" = "null" ]; then
+            echo "::error::jetbrains.resharper.globaltools is not pinned in .config/dotnet-tools.json"
+            exit 1
+          fi
+          echo "Installing JetBrains.ReSharper.GlobalTools $version"
+          dotnet tool install -g JetBrains.ReSharper.GlobalTools --version "$version"
 
       - name: Run InspectCode
         run: |
@@ -641,11 +656,11 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Install DevSkim CLI
-        run: dotnet tool install --global Microsoft.CST.DevSkim.CLI
+      - name: Restore DevSkim CLI (pinned in .config/dotnet-tools.json, as build-pr.ps1 uses it)
+        run: dotnet tool restore
 
       - name: Run DevSkim Security Scan
-        run: devskim analyze --source-code . --file-format text -E --ignore-rule-ids DS176209,DS137138 --ignore-globs "**/api/**,**/CoverageReport/**,**/TestResults/**" --output-file devskim-results.txt
+        run: dotnet devskim analyze --source-code . --file-format text -E --ignore-rule-ids DS176209,DS137138 --ignore-globs "**/api/**,**/CoverageReport/**,**/TestResults/**" --output-file devskim-results.txt
 
       - name: Show DevSkim Results in Summary
         if: failure()

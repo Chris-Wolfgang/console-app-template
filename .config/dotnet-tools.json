@@ -15,6 +15,27 @@
         "devskim"
       ],
       "rollForward": true
+    },
+    "cyclonedx": {
+      "version": "6.3.2",
+      "commands": [
+        "dotnet-CycloneDX"
+      ],
+      "rollForward": true
+    },
+    "nuget-license": {
+      "version": "4.0.19",
+      "commands": [
+        "nuget-license"
+      ],
+      "rollForward": true
+    },
+    "jetbrains.resharper.globaltools": {
+      "version": "2026.3.0.2",
+      "commands": [
+        "jb"
+      ],
+      "rollForward": true
     }
   }
 }
