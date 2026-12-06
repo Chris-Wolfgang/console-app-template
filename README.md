@@ -102,9 +102,11 @@ dotnet new install Wolfgang.Template.Console
 Create a new project using the template:
 
 ```sh
-dotnet new cwconsole -n MyConsoleApp
+dotnet new cwconsole -n MyConsoleApp -o MyConsoleApp
 cd MyConsoleApp
 ```
+
+`-n` names the project and `-o` creates the `MyConsoleApp` folder. Without `-o`, `cwconsole` and `cwconsole-aot` generate into the current directory.
 
 To add more subcommands later, install the item templates as well:
 

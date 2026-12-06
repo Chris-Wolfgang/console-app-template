@@ -181,7 +181,7 @@ This repo has no `dotnet test` projects (it is a `dotnet new` template pack — 
   bash tests/snapshots/snapshot.sh --update   # regenerate the goldens after an intended change
   ```
 
-- **Smoke matrix** — the `Template Smoke (...)` jobs in `pr.yaml` pack `cwconsole`, `cwsubcmd` and `cwsubcmdetl` (`cwconsole-aot` has its own `aot-smoke.yml`), install them into the runner's template hive, generate a project per option set and build it in Release (where warnings are errors). To reproduce one cell locally: `dotnet pack` the template pack, `dotnet new install` the `.nupkg`, `dotnet new cwconsole -n SmokeApp`, `dotnet build -c Release`.
+- **Smoke matrix** — the `Template Smoke (...)` jobs in `pr.yaml` pack `cwconsole`, `cwsubcmd` and `cwsubcmdetl` (`cwconsole-aot` has its own `aot-smoke.yml`), install them into the runner's template hive, generate a project per option set and build it in Release (where warnings are errors). To reproduce one cell locally: `dotnet pack` the template pack, `dotnet new install` the `.nupkg`, `dotnet new cwconsole -n SmokeApp -o SmokeApp`, `cd SmokeApp`, `dotnet build -c Release`.
 
 ### Code Formatting
 
