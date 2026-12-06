@@ -25,6 +25,9 @@ a documented reason (guided-setup TODOs, unreferenced starter helpers, example
 code in comments, ConfigureAwait-in-a-console-app, the McMaster source-generator
 compiler-version mismatch on older SDKs).
 
+*Note 2026-12-05: `CS9057` has since been removed from the list (#650); after the
+net10.0 retarget the set is `MA0026;S1135;S1144;S125;MA0004;CA2007`.*
+
 ## Consequences
 
 - Debug builds stay warning-tolerant; Release enforces the bar. CI builds Release,

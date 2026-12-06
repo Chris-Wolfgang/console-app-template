@@ -17,7 +17,7 @@ This is a **.NET template pack** repository that provides `dotnet new` templates
 
 ### Prerequisites
 - .NET SDK (10.0+ required)
-- DevSkim CLI (installed via `dotnet tool install --global Microsoft.CST.DevSkim.CLI`)
+- DevSkim CLI (pinned in `.config/dotnet-tools.json`; `dotnet tool restore` installs it and `scripts/build-pr.ps1` runs it as `dotnet devskim`)
 
 ### Build Process
 
@@ -79,7 +79,7 @@ root/
 │       └── dotnet.etl-subcommand.template.pack.csproj
 ├── tests/snapshots/                  # Generated-output snapshot test + goldens
 ├── docs/                             # ADRs, threat model, setup guides
-├── docfx_project/                    # DocFX documentation
+├── docfx_project/                    # Placeholder (.gitkeep); no DocFX site here (ADR 0004)
 └── .github/                          # GitHub configuration
 ```
 
@@ -90,4 +90,4 @@ root/
 2. **Symbol replacements** in template.json define parameters users pass to `dotnet new`
 3. **PackageVersion** must stay in sync across all four template-pack `.csproj` files
 4. **No `dotnet test` projects exist** — validate changes by building all projects, running `tests/snapshots/snapshot.sh`, and (for content changes) generating a project from the packed template and building it in Release
-5. **Security**: Run DevSkim scan before submitting changes
+5. **Security**: Run `pwsh ./scripts/build-pr.ps1` before submitting changes (it runs the DevSkim and gitleaks scans)
