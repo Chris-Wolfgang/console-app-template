@@ -34,6 +34,9 @@
 			"identifier": "replace",
 			"pattern": "^net(\\d+)\\.(\\d+)$",
 			"replacement": "$1.$2.x"
+		},
+		"xmlEncode": {
+			"identifier": "xmlEncode"
 		}
 	},
 
@@ -82,6 +85,20 @@
 			"datatype": "text",
 			"replaces": "{description}",
 			"defaultValue": "(Console Application)"
+		},
+
+		"author-xml": {
+			"type": "derived",
+			"valueSource": "author",
+			"valueTransform": "xmlEncode",
+			"replaces": "{author-xml}"
+		},
+
+		"description-xml": {
+			"type": "derived",
+			"valueSource": "description",
+			"valueTransform": "xmlEncode",
+			"replaces": "{description-xml}"
 		},
 
 		"response-file": {
