@@ -26,7 +26,7 @@ Projects generated from the templates in this repository reference the following
 | [Meziantou.Analyzer](https://www.nuget.org/packages/Meziantou.Analyzer) | MIT |
 | [Microsoft.CodeAnalysis.BannedApiAnalyzers](https://www.nuget.org/packages/Microsoft.CodeAnalysis.BannedApiAnalyzers) | MIT |
 | [Roslynator.Analyzers](https://www.nuget.org/packages/Roslynator.Analyzers) | Apache-2.0 |
-| [SonarAnalyzer.CSharp](https://www.nuget.org/packages/SonarAnalyzer.CSharp) | LGPL-3.0-only |
+| [SonarAnalyzer.CSharp](https://www.nuget.org/packages/SonarAnalyzer.CSharp) | [SONAR Source-Available License v1.0 (SSALv1)](https://www.sonarsource.com/license/ssal/) (not OSI-approved) |
 
 ### Optional packages (added only by the option shown)
 
@@ -54,7 +54,7 @@ Projects generated from the templates in this repository reference the following
 |---------|---------|
 | [Meziantou.Analyzer](https://www.nuget.org/packages/Meziantou.Analyzer) | MIT |
 | [Microsoft.CodeAnalysis.BannedApiAnalyzers](https://www.nuget.org/packages/Microsoft.CodeAnalysis.BannedApiAnalyzers) | MIT |
-| [SonarAnalyzer.CSharp](https://www.nuget.org/packages/SonarAnalyzer.CSharp) | LGPL-3.0-only |
+| [SonarAnalyzer.CSharp](https://www.nuget.org/packages/SonarAnalyzer.CSharp) | [SONAR Source-Available License v1.0 (SSALv1)](https://www.sonarsource.com/license/ssal/) (not OSI-approved) |
 
 ## Wolfgang.Template.Console.Subcommand (`cwsubcmd`)
 
