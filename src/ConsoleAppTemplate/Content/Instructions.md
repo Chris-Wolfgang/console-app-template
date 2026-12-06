@@ -231,7 +231,7 @@ To configure a sub command, you will need to do the following:
    (see `Framework/AutoRegisterCommandsConvention.cs`). The subcommand name comes from the
    `[Command]` attribute's `Name` when set, otherwise from the class name with a trailing
    "Command" removed and lower-cased (ExportCommand becomes `export`). If you prefer
-   explicit registration, remove the `AddConvention` call in Program.cs Main and add
+   explicit registration, remove the `AddConvention` call in Program.cs and add
    `[Subcommand(typeof(YourCommand))]` attributes to the Program class instead.
 1. Add one of the following methods to the class
 	a. void OnExecute
@@ -284,6 +284,12 @@ either restore first, or pass `--DefaultNamespaceFallback <YourRootNamespace>`.
 This template supports using response files. A response file is a text file that contains command line arguments.
 A response file allows users to save frequently used combinations of command line arguments in a file, and then use that file to run the application.
 A user can create multiple response files for different purposes, and then use the appropriate response file when running the application.
+
+To use one, pass its path prefixed with `@`: `myapp @args.rsp`. How the file is read is set by the
+`ResponseFileHandling` value on each `[Command]` attribute, chosen at generation time with
+`--response-file` (`LineSeparated`, the default: one argument per line; `SpaceSeparated`: all
+arguments on one line; `Disabled`: no response file support). Change that value on a command to
+change how its response files are parsed.
 	
 
 # Console Colors
