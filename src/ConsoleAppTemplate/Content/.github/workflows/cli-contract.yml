@@ -4,6 +4,12 @@
 # intentional, refresh the baseline locally with:
 #   pwsh cli-contract/check-cli-contract.ps1 -Update    (or) bash cli-contract/check-cli-contract.sh --update
 # and commit the updated baseline, noting the change in your release notes.
+#
+# Assumes this project folder IS the repository root: GitHub only reads workflows from
+# <repo root>/.github/workflows, and the step below runs from the repository root. If the
+# project lives in a subfolder (for example src/MyApp), move this file to the repository's
+# .github/workflows/ and set the job's working directory to the project folder (see
+# "If your project is not at the repository root" in cli-contract/README.md).
 name: CLI contract
 
 on:

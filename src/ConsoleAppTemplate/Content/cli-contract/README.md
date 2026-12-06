@@ -50,6 +50,25 @@ pwsh cli-contract/check-cli-contract.ps1     # or: bash cli-contract/check-cli-c
 `main`. A PR that changes the CLI surface fails the check until you refresh and commit the
 baseline — making every CLI-contract change explicit and reviewable.
 
+### If your project is not at the repository root
+
+The workflow is generated at `<project>/.github/workflows/cli-contract.yml` and runs
+`bash cli-contract/check-cli-contract.sh` from the repository root. Both are only right when
+the project folder is the repository root. If the project is in a subfolder (for example
+`src/MyApp`), GitHub never sees the generated workflow and the check silently never runs.
+Move the file to the repository's `.github/workflows/` and point it at the project folder:
+
+```yaml
+jobs:
+  cli-contract:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/MyApp   # your project folder
+```
+
+The check scripts resolve their paths from their own location, so nothing else changes.
+
 ## Adding an option or command safely
 
 - **Additions** (new option/subcommand) are usually safe for existing callers, but the
