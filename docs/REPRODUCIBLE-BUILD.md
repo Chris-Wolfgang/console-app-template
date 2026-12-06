@@ -37,14 +37,17 @@ Releases cut before these assets were added (v0.8.0 and earlier) have no `SHA256
   package entry and every `.dll`/`.pdb` under `bin/Release/<tfm>/` is byte-identical. A
   second job packs on Windows and reports cross-OS differences in its job summary without
   failing.
-- **Cross-OS:** the release packs on the OS recorded in `BUILD-MANIFEST.txt`. `.gitattributes`
-  pins LF line endings, so another OS is expected to match, but only the recorded OS is
-  what the bar promises.
+- **Cross-OS:** the release packs on Windows (`pack-and-validate` runs on `windows-latest`;
+  `BUILD-MANIFEST.txt` records the runner OS and image). Rebuild on Windows. A Linux or macOS
+  rebuild is **not** expected to match: NuGet writes the generated package entries
+  (`.nuspec`, `[Content_Types].xml`) with the packing machine's line endings, which
+  `.gitattributes` does not control, and the Windows report job of `reproducible-build.yaml`
+  shows the Windows and Ubuntu packs of one commit differ.
 
 ## Steps
 
-The commands below use `bash`, `unzip`, GNU `find` and `sha256sum` (Linux or Git Bash on
-Windows; on macOS install GNU findutils and coreutils) and the GitHub CLI.
+The commands below use `bash`, `unzip`, GNU `find` and `sha256sum` and the GitHub CLI. Run
+them in Git Bash on Windows, the OS the release packs on (see **Cross-OS** above).
 
 1. **Download the release assets** for the tag you want to check, for example `v0.9.0`:
 
