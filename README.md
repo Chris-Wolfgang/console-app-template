@@ -177,6 +177,12 @@ For an ETL-style subcommand built on [Wolfgang.Etl.Abstractions](https://www.nug
 dotnet new cwsubcmdetl --ClassName ImportCommand -o Command --resilience
 ```
 
+All resilient ETL commands share that one `ResilienceOptions` class and `Resilience` section. For the second and later ones in the same folder, add `--skip-resilience-options` so the existing `ResilienceOptions.cs` is reused instead of refused (without it `dotnet new` stops with exit code 73, and `--force` would overwrite your edited copy):
+
+```sh
+dotnet new cwsubcmdetl --ClassName SyncCommand -o Command --resilience --skip-resilience-options
+```
+
 ---
 
 ## Project Structure
