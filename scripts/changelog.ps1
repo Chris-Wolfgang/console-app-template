@@ -143,6 +143,9 @@ function Get-PrSuffix
     if ($LASTEXITCODE -ne 0 -or -not $subjects) { return '' }
     foreach ($s in @($subjects))
     {
+        # A squash subject ends with the PR as "(#123)"; an issue reference earlier in the subject
+        # ("fix x (#644) (#671)") must not win. Merge commits have no trailing form: take the first #N.
+        if ($s -match '\(#(\d+)\)\s*$') { return " (#$($Matches[1]))" }
         if ($s -match '#(\d+)') { return " (#$($Matches[1]))" }
     }
     return ''
