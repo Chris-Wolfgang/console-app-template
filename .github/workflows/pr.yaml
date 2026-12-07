@@ -256,7 +256,9 @@ jobs:
         working-directory: ./smoke
         run: |
           dotnet new install ../smoke-packages/Wolfgang.Template.Console.*.nupkg
-          dotnet new cwconsole -n SmokeApp -o ./smoke-app
+          # XML special characters in --author/--description must be encoded in the csproj (#704);
+          # the Release build below fails if the project file does not load.
+          dotnet new cwconsole -n SmokeApp -o ./smoke-app --param:author 'A&B <Smoke>' --description 'Import & export <fast>'
 
       - name: Read the Wolfgang.Etl.Abstractions version the ETL pack declares
         # The ETL smoke must compile the generated command against the same
@@ -299,6 +301,8 @@ jobs:
           dotnet new cwsubcmd    --ClassName ExportCommand -o Command
           # -n alone names the class (#646); --alternative-name sets the command name (#647).
           dotnet new cwsubcmd    -n ReportCommand -o Command --alternative-name rpt
+          # Quote and backslash in the text parameters must be escaped in the C# literals (#704).
+          dotnet new cwsubcmd    -n QuoteCommand -o Command --description 'a "b" c\d'
           dotnet new cwsubcmdetl --ClassName ImportCommand -o Command
           dotnet new cwsubcmdetl --ClassName SyncCommand   -o Command --resilience
           # Pin to the versions the ETL pack declares (read in the previous step) so an
@@ -328,14 +332,16 @@ jobs:
           version_output="$(dotnet run --project SmokeApp.csproj -c Release --no-build -- --version)"
           echo "$version_output"
           echo "$version_output" | grep -qE '^0\.1\.0(\+[0-9a-f]+)?$' || { echo "::error::--version did not report the csproj Version 0.1.0"; exit 1; }
-          # All five commands should be auto-registered (sample + the four we added).
+          # All six commands should be auto-registered (sample + the five we added).
           # Match command-list lines ("  <name>   <description>") anchored at the
           # start rather than a bare substring, so a command name appearing inside a
           # description can't produce a false positive.
           help_output="$(dotnet run --project SmokeApp.csproj -c Release --no-build -- --help)"
-          for cmd in sample export import sync rpt; do
+          for cmd in sample export import sync rpt quote; do
             echo "$help_output" | grep -qE "^[[:space:]]+${cmd}([[:space:]]|\$)" || { echo "::error::auto-registered '$cmd' subcommand missing from the --help command list"; exit 1; }
           done
+          # The escaped --description must reach --help unchanged (#704).
+          echo "$help_output" | grep -qF 'a "b" c'"\\"'d' || { echo "::error::cwsubcmd --description with a quote and a backslash did not round-trip to --help"; exit 1; }
           # Bare invocation (no subcommand) runs the root OnExecute, whose parameters
           # are resolved from DI; it must print help and exit 0 (#520).
           dotnet run --project SmokeApp.csproj -c Release --no-build || { echo "::error::bare invocation (no subcommand) exited $?"; exit 1; }
