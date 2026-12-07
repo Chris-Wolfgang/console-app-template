@@ -80,3 +80,12 @@ jobs:
             printf '%s\n' "$out"
             exit 1
           fi
+          # A short option written with '=' must reach System.CommandLine, not crash in the
+          # host's command-line configuration provider (#703).
+          out="$("$bin" -n=CI)"
+          echo "Output (-n=CI): $out"
+          if [ "$out" != 'Howdy, CI!' ]; then
+            echo "::error::Native AOT binary stdout for '-n=CI' was not exactly 'Howdy, CI!'. Full stdout:"
+            printf '%s\n' "$out"
+            exit 1
+          fi
