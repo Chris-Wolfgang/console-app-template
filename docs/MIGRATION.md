@@ -15,7 +15,7 @@ values).
 
 ---
 
-## Unreleased (next release after 0.8.0)
+## 0.9.0
 
 ### `--framework` accepts only `net10.0`
 
