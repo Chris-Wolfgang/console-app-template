@@ -6,8 +6,9 @@
 //
 // NOTE: This command was generated with --resilience: the extract/transform/load pass runs
 // through a Polly pipeline (retry, circuit breaker, timeout). Its settings come from a
-// "Resilience" configuration section bound to ResilienceOptions (generated next to this
-// file) - see the TODOs in ResilienceOptions.cs for the Program.cs and AppSettings.json lines.
+// "Resilience" configuration section bound to ResilienceOptions (generated next to the first
+// resilient command in this folder; later ones are generated with --skip-resilience-options and
+// share it) - see the TODOs in ResilienceOptions.cs for the Program.cs and AppSettings.json lines.
 #endif
 //
 // NOTE: If your application was created from the Wolfgang Console App template this

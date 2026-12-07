@@ -149,13 +149,20 @@
 			"datatype": "bool",
 			"description": "Include Polly resilience policies for retry and circuit breaker support",
 			"defaultValue": "false"
+		},
+
+		"skip-resilience-options": {
+			"type": "parameter",
+			"datatype": "bool",
+			"description": "With --resilience, do not emit ResilienceOptions.cs: use it for the second and later resilient commands in a folder, which share the ResilienceOptions class and the Resilience section generated with the first",
+			"defaultValue": "false"
 		}
 	},
 	"sources": [
 		{
 			"modifiers": [
 				{
-					"condition": "(!resilience)",
+					"condition": "(!resilience || skip-resilience-options)",
 					"exclude": [ "ResilienceOptions.cs" ]
 				}
 			]
@@ -163,7 +170,7 @@
 	],
 	"primaryOutputs": [
 		{ "path": "%name%.cs" },
-		{ "path": "ResilienceOptions.cs", "condition": "(resilience)" }
+		{ "path": "ResilienceOptions.cs", "condition": "(resilience && !skip-resilience-options)" }
 	],
 	"postActions": [
 		{
