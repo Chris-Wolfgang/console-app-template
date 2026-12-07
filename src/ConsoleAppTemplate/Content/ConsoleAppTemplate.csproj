@@ -19,9 +19,9 @@
     <NoWarn>$(NoWarn);MA0026;S1135;S1144;S125;MA0004;CA2007</NoWarn>
   <Version>0.1.0</Version>
   <LangVersion>latest</LangVersion>
-  <Copyright>Copyright {copyright year} {author}</Copyright>
-  <Description>{description}</Description>
-  <Authors>{author}</Authors>
+  <Copyright>Copyright {copyright year} {author-xml}</Copyright>
+  <Description>{description-xml}</Description>
+  <Authors>{author-xml}</Authors>
   <ApplicationIcon>Console-Template-icon.ico</ApplicationIcon>
   <GenerateDocumentationFile>True</GenerateDocumentationFile>
   </PropertyGroup>

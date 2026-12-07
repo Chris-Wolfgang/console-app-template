@@ -6,8 +6,9 @@
 //
 // NOTE: This command was generated with --resilience: the extract/transform/load pass runs
 // through a Polly pipeline (retry, circuit breaker, timeout). Its settings come from a
-// "Resilience" configuration section bound to ResilienceOptions (generated next to this
-// file) - see the TODOs in ResilienceOptions.cs for the Program.cs and AppSettings.json lines.
+// "Resilience" configuration section bound to ResilienceOptions (generated next to the first
+// resilient command in this folder; later ones are generated with --skip-resilience-options and
+// share it) - see the TODOs in ResilienceOptions.cs for the Program.cs and AppSettings.json lines.
 #endif
 //
 // NOTE: If your application was created from the Wolfgang Console App template this
@@ -98,11 +99,11 @@ internal class EtlSubCommandTemplate
 #endif
             // TODO Build the pipeline and run it. Uncomment and fill in the types
             // below. A Progress<Report> reporter surfaces item counts as it runs.
-            // For graceful Ctrl+C / host shutdown, have your extractor/transformer/
-            // loader implementations observe cancellationToken - e.g. pass it into
-            // their constructors and check it while producing or consuming items.
-            // (The ETL abstraction methods themselves don't take a token, which is
-            // why ExecuteEtlAsync below doesn't forward one.)
+            // ExecuteEtlAsync forwards cancellationToken to all three stages through the
+            // cancellable abstractions (IExtractWithProgressAndCancellationAsync,
+            // ITransformWithCancellationAsync, ILoadWithCancellationAsync), which the
+            // ExtractorBase / TransformerBase / LoaderBase classes implement, so Ctrl+C or
+            // host shutdown stops a running pass. Observe the token in your own workers.
             //
             // To create the typed loggers below, add an `ILoggerFactory loggerFactory`
             // parameter to this method - McMaster injects it by type.
@@ -127,7 +128,7 @@ internal class EtlSubCommandTemplate
             // Simulate doing work through the pipeline - remove once the ETL pipeline above is uncommented
             await pipeline.ExecuteAsync(static _ => ValueTask.CompletedTask, cancellationToken);
 #else
-            // await ExecuteEtlAsync(extractor, transformer, loader, progress);
+            // await ExecuteEtlAsync(extractor, transformer, loader, progress, cancellationToken);
 
             await Task.Yield(); // Simulate doing work - remove once the ETL pipeline above is uncommented
 #endif
@@ -198,15 +199,16 @@ internal class EtlSubCommandTemplate
 
     internal static Task ExecuteEtlAsync<TSource, TDestination, TProgress>
     (
-        IExtractWithProgressAsync<TSource,TProgress> extractor,
-        ITransformAsync<TSource, TDestination> transformer,
-        ILoadAsync<TDestination> loader,
-        IProgress<TProgress> reporter
-    ) where TDestination : notnull where TSource : notnull
+        IExtractWithProgressAndCancellationAsync<TSource, TProgress> extractor,
+        ITransformWithCancellationAsync<TSource, TDestination> transformer,
+        ILoadWithCancellationAsync<TDestination> loader,
+        IProgress<TProgress> reporter,
+        CancellationToken cancellationToken
+    ) where TDestination : notnull where TSource : notnull where TProgress : notnull
     {
-        var items = extractor.ExtractAsync(reporter);
-        var transformedItems = transformer.TransformAsync(items);
-        return loader.LoadAsync(transformedItems);
+        var items = extractor.ExtractAsync(reporter, cancellationToken);
+        var transformedItems = transformer.TransformAsync(items, cancellationToken);
+        return loader.LoadAsync(transformedItems, cancellationToken);
     }
 #if (resilience)
 
@@ -217,24 +219,24 @@ internal class EtlSubCommandTemplate
     /// extract, transform and load pass is one resilience operation: a retry re-runs it
     /// from the start. Make the loader idempotent (or resume with SkipItemCount), or move
     /// the pipeline inside your extractor/loader around the individual remote call when
-    /// you need per-item retries. The methods used here take no CancellationToken, so a
-    /// timeout or Ctrl+C is reported by Polly while the in-flight attempt keeps running in
-    /// the background; implement the ...WithCancellationAsync interfaces and forward the
-    /// token Polly passes to the callback to stop an attempt early.
+    /// you need per-item retries. Each attempt receives the token Polly passes to the
+    /// callback, which is canceled by the per-attempt timeout and by
+    /// <paramref name="cancellationToken"/> (Ctrl+C / host shutdown), so a timed-out
+    /// attempt stops before the retry starts the next pass.
     /// </summary>
     internal static async Task ExecuteEtlAsync<TSource, TDestination, TProgress>
     (
         ResiliencePipeline pipeline,
-        IExtractWithProgressAsync<TSource, TProgress> extractor,
-        ITransformAsync<TSource, TDestination> transformer,
-        ILoadAsync<TDestination> loader,
+        IExtractWithProgressAndCancellationAsync<TSource, TProgress> extractor,
+        ITransformWithCancellationAsync<TSource, TDestination> transformer,
+        ILoadWithCancellationAsync<TDestination> loader,
         IProgress<TProgress> reporter,
         CancellationToken cancellationToken
-    ) where TDestination : notnull where TSource : notnull
+    ) where TDestination : notnull where TSource : notnull where TProgress : notnull
     {
         await pipeline.ExecuteAsync
         (
-            _ => new ValueTask(ExecuteEtlAsync(extractor, transformer, loader, reporter)),
+            attemptToken => new ValueTask(ExecuteEtlAsync(extractor, transformer, loader, reporter, attemptToken)),
             cancellationToken
         );
     }

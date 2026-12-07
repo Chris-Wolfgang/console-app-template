@@ -51,9 +51,11 @@ explicitly; the least-privilege permissions above bound what such a step can do.
 
 All third-party actions are pinned to a full commit SHA with the version in a
 trailing comment (`uses: owner/action@<sha> # vX.Y.Z`; `scripts/pin-actions.ps1`
-resolves them). `workflow-security.yml` and `actions-audit.yaml` run **zizmor** and
-**actionlint** over every workflow and fail on dangerous triggers, unpinned actions,
-template injection, over-broad permissions and syntax errors. Template
+resolves them). `actions-audit.yaml` runs **zizmor** (hash-pinned in
+`.github/requirements/zizmor.txt`, SARIF uploaded to Code Scanning) and **actionlint**
+over every workflow on each PR and push to `main`, and fails on high-severity findings
+(dangerous triggers, unpinned actions, template injection, over-broad permissions) and
+syntax errors. Template
 values (tag names, versions) are passed through `env:` rather than interpolated
 inline with `${{ }}`.
 
@@ -76,7 +78,7 @@ the workflow, so review it for:
    justified in a comment;
 3. `persist-credentials: false` on every checkout;
 4. every `uses:` pinned to a full SHA with a version comment;
-5. a green `Workflow Security Audit (zizmor + actionlint)` run.
+5. green `zizmor` and `actionlint` jobs from the `Actions Audit` workflow.
 
 ## References
 

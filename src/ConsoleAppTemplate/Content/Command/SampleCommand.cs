@@ -89,8 +89,9 @@ internal class SampleCommand
 
 #if (otel)
             // Sample OpenTelemetry usage: open a span for this unit of work and tag it.
-            // The span is exported via the console (and OTLP, if configured). Adapt or
-            // remove as you instrument your own code. See Framework/Telemetry.cs.
+            // The span is exported over OTLP when an endpoint is configured, and to the
+            // console only when OpenTelemetry:ConsoleExporter is true (default false). Adapt
+            // or remove as you instrument your own code. See Framework/Telemetry.cs.
             using var activity = Telemetry.ActivitySource.StartActivity("ProcessSample");
             activity?.SetTag("sample.max_lines", MaxLines);
 #endif
