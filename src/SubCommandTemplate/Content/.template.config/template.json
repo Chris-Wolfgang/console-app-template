@@ -23,6 +23,20 @@
 			"identifier": "replace",
 			"pattern": "^(Line|Space)Separated$",
 			"replacement": "ParseArgsAs$1Separated"
+		},
+		"csEscapeBackslash": {
+			"identifier": "replace",
+			"pattern": "\\\\",
+			"replacement": "\\\\"
+		},
+		"csEscapeQuote": {
+			"identifier": "replace",
+			"pattern": "\"",
+			"replacement": "\\\""
+		},
+		"csStringLiteral": {
+			"identifier": "chain",
+			"steps": [ "csEscapeBackslash", "csEscapeQuote" ]
 		}
 	},
 
@@ -70,7 +84,6 @@
 			"type": "parameter",
 			"datatype": "string",
 			"description": "An alternate name for the command. If not specified the command will use the default value based on the class name",
-			"replaces": "{alternative-name}",
 			"defaultValue": "<you can specify an alternative name>"
 		},
 
@@ -83,8 +96,21 @@
 			"type": "parameter",
 			"datatype": "string",
 			"description": "A description for the command",
-			"replaces": "{command-description}",
 			"defaultValue": "<provide a description>"
+		},
+
+		"alternative-name-cs": {
+			"type": "derived",
+			"valueSource": "alternative-name",
+			"valueTransform": "csStringLiteral",
+			"replaces": "{alternative-name}"
+		},
+
+		"description-cs": {
+			"type": "derived",
+			"valueSource": "description",
+			"valueTransform": "csStringLiteral",
+			"replaces": "{command-description}"
 		},
 
 		"response-file": {
