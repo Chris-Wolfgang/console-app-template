@@ -631,7 +631,8 @@ jobs:
       actions: read            # upload-sarif reads the workflow run to associate the analysis
 
     steps:
-      - name: Checkout trusted base ref
+      # Under pull_request this is the PR merge ref, not a trusted base (ADR 0005).
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -676,7 +677,7 @@ jobs:
       - name: Run DevSkim Security Scan
         run: dotnet devskim analyze --source-code . --file-format text -E --ignore-rule-ids DS176209,DS137138 --ignore-globs "**/api/**,**/CoverageReport/**,**/TestResults/**" --output-file devskim-results.txt
 
-      - name: Show DevSkim Results in Summary
+      - name: Show DevSkim Results in Log
         if: failure()
         run: |
           echo "### DevSkim Security Issues Found"
