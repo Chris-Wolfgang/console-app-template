@@ -317,13 +317,30 @@ if (-not $SkipSecurity) {
     if (-not $gitleaks) {
         Write-Host "gitleaks not found — installing..."
         $version = "8.24.0"
+        # SHA-256 of each archive, from the release's gitleaks_<version>_checksums.txt. Update
+        # them together with $version (and the linux_x64 copy in .github/workflows/pr.yaml).
+        $sha256 = @{
+            "gitleaks_8.24.0_windows_x64.zip"    = "dab91070b01feec49bd157375085c93a16fe85e13b3bff6916aaaa0a3b3b5fac" # DevSkim: ignore DS173237 (a checksum, not a secret)
+            "gitleaks_8.24.0_linux_x64.tar.gz"   = "cb49b7de5ee986510fe8666ca0273a6cc15eb82571f2f14832c9e8920751f3a4" # DevSkim: ignore DS173237 (a checksum, not a secret)
+            "gitleaks_8.24.0_darwin_x64.tar.gz"  = "bd9ed3294c086f10dcc5fc25de57d44ba940c19c1a5a3d5f1cfeb10b9dff005e" # DevSkim: ignore DS173237 (a checksum, not a secret)
+            "gitleaks_8.24.0_darwin_arm64.tar.gz" = "a3d281867df087ded8c2f9afd35d61ff923a25e64caa127b720991ee433d763b" # DevSkim: ignore DS173237 (a checksum, not a secret)
+        }
+        # Downloads $archive to $path and stops unless its SHA-256 matches the pinned value.
+        function Get-VerifiedGitleaksArchive([string] $archive, [string] $path) {
+            $url = "https://github.com/gitleaks/gitleaks/releases/download/v${version}/$archive"
+            Invoke-WebRequest -Uri $url -OutFile $path -UseBasicParsing
+            $actual = (Get-FileHash -Path $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $sha256[$archive]) {
+                Remove-Item $path -ErrorAction SilentlyContinue
+                throw "gitleaks archive $archive failed its SHA-256 check (expected $($sha256[$archive]), got $actual)"
+            }
+        }
         if ($IsWindows -or $env:OS -match 'Windows') {
             $archive = "gitleaks_${version}_windows_x64.zip"
-            $url = "https://github.com/gitleaks/gitleaks/releases/download/v${version}/$archive"
             $dest = Join-Path $env:LOCALAPPDATA "gitleaks"
             New-Item -ItemType Directory -Force -Path $dest | Out-Null
             $zip = Join-Path $env:TEMP $archive
-            Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+            Get-VerifiedGitleaksArchive $archive $zip
             Expand-Archive -Path $zip -DestinationPath $dest -Force
             Remove-Item $zip -ErrorAction SilentlyContinue
             $env:PATH = "$dest;$env:PATH"
@@ -341,13 +358,15 @@ if (-not $SkipSecurity) {
             else {
                 $archive = "gitleaks_${version}_linux_x64.tar.gz"
             }
-            $url = "https://github.com/gitleaks/gitleaks/releases/download/v${version}/$archive"
             # Install to a user-writable location instead of /usr/local/bin
             # (which would require sudo for most local dev shells). $HOME/.local/bin
             # is on PATH by default on most Linux distros and macOS; if not, prepend it.
             $localBin = Join-Path $HOME ".local/bin"
             New-Item -ItemType Directory -Force -Path $localBin | Out-Null
-            curl -sSfL $url | tar xz -C $localBin gitleaks
+            $tarball = Join-Path ([IO.Path]::GetTempPath()) $archive
+            Get-VerifiedGitleaksArchive $archive $tarball
+            tar xzf $tarball -C $localBin gitleaks
+            Remove-Item $tarball -ErrorAction SilentlyContinue
             if (-not ($env:PATH -split [IO.Path]::PathSeparator | Where-Object { $_ -eq $localBin })) {
                 $env:PATH = "$localBin$([IO.Path]::PathSeparator)$env:PATH"
             }
