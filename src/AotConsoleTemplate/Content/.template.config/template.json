@@ -25,6 +25,28 @@
 	},
 
 	"forms": {
+		"msbuildEscapePercent": {
+			"identifier": "replace",
+			"pattern": "%",
+			"replacement": "%25"
+		},
+		"msbuildEscapeDollar": {
+			"identifier": "replace",
+			"pattern": "\\$",
+			"replacement": "%24"
+		},
+		"msbuildEscapeAt": {
+			"identifier": "replace",
+			"pattern": "@",
+			"replacement": "%40"
+		},
+		"xmlEncodeForCsproj": {
+			"identifier": "chain",
+			"steps": [ "xmlEncodeStep", "msbuildEscapePercent", "msbuildEscapeDollar", "msbuildEscapeAt" ]
+		},
+		"xmlEncodeStep": {
+			"identifier": "xmlEncode"
+		},
 		"xmlEncode": {
 			"identifier": "xmlEncode"
 		}
@@ -72,14 +94,14 @@
 		"author-xml": {
 			"type": "derived",
 			"valueSource": "author",
-			"valueTransform": "xmlEncode",
+			"valueTransform": "xmlEncodeForCsproj",
 			"replaces": "{author-xml}"
 		},
 
 		"description-xml": {
 			"type": "derived",
 			"valueSource": "description",
-			"valueTransform": "xmlEncode",
+			"valueTransform": "xmlEncodeForCsproj",
 			"replaces": "{description-xml}"
 		},
 
