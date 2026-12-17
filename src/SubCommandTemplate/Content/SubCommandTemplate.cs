@@ -51,7 +51,7 @@ internal class SubCommandTemplate
             cancellationToken.ThrowIfCancellationRequested();
 
         }
-        catch (OperationCanceledException e)
+        catch (OperationCanceledException e) when (cancellationToken.IsCancellationRequested)
         {
             logger.LogWarning(e, "{Command} was canceled", GetType().Name);
             return ExitCode.Canceled;

@@ -136,7 +136,7 @@ internal class EtlSubCommandTemplate
 
             logger.LogInformation("ETL process completed successfully.");
         }
-        catch (OperationCanceledException e)
+        catch (OperationCanceledException e) when (cancellationToken.IsCancellationRequested)
         {
             logger.LogWarning(e, "{Command} was canceled", GetType().Name);
             return ExitCode.Canceled;
