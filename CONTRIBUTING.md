@@ -191,7 +191,7 @@ This project uses `.editorconfig` for consistent code style:
 # Format all code
 dotnet format src/ConsoleAppTemplate.sln
 
-# Check formatting without changes (CI mode)
+# Check formatting without changes (CI does not run this; see docs/README-FORMATTING.md)
 dotnet format src/ConsoleAppTemplate.sln --verify-no-changes
 
 # PowerShell formatting script (resolves the solution path itself)

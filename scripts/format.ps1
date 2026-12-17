@@ -5,10 +5,11 @@
 
 .DESCRIPTION
     This script runs 'dotnet format' on the solution to ensure consistent code formatting.
-    Run this before committing to ensure your code passes the formatting checks in CI.
+    Run this before committing. The PR workflow does not check formatting (see
+    docs/README-FORMATTING.md), so this script and your IDE are the only enforcement.
 
 .PARAMETER Check
-    If specified, only checks formatting without making changes (like CI does).
+    If specified, only checks formatting without making changes (dotnet format --verify-no-changes).
 
 .EXAMPLE
     .\format.ps1
