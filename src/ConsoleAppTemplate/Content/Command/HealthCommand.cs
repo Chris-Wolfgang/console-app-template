@@ -111,8 +111,9 @@ internal class HealthCommand
 
 
     /// <summary>
-    /// Confirms the log directory (from the Serilog file sink, defaulting to <c>logs/</c>)
-    /// exists and is writable by creating and deleting a probe file.
+    /// Confirms the log directory of the Serilog file sink exists and is writable by
+    /// creating and deleting a probe file. Passes without touching the disk when no file
+    /// sink is configured (for example console-only logging in a container).
     /// </summary>
     private static async Task<HealthCheckResult> CheckLogDirectoryWritableAsync
     (
@@ -122,11 +123,16 @@ internal class HealthCommand
     {
         // The resolve is inside the try because a malformed configured path can make
         // Path.GetDirectoryName throw (ArgumentException / PathTooLongException).
-        var logDirectory = "logs";
+        string? logDirectory = null;
 
         try
         {
-            logDirectory = ResolveLogDirectory(configuration);
+            logDirectory = ResolveLogDirectory(configuration.GetSection("Serilog:WriteTo"));
+
+            if (logDirectory is null)
+            {
+                return HealthCheckResult.Pass("log-directory", "No file sink configured (log directory not checked)");
+            }
 
             Directory.CreateDirectory(logDirectory);
 
@@ -138,19 +144,20 @@ internal class HealthCommand
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            return HealthCheckResult.Fail("log-directory", $"Log directory not writable ({logDirectory}): {e.Message}");
+            return HealthCheckResult.Fail("log-directory", $"Log directory not writable ({logDirectory ?? "unresolved path"}): {e.Message}");
         }
     }
 
 
 
     /// <summary>
-    /// Reads the directory of the first Serilog file sink's <c>path</c> from configuration,
-    /// falling back to <c>logs</c> when no file sink path is configured.
+    /// Reads the directory of the first Serilog file sink's <c>path</c> under a
+    /// <c>WriteTo</c> section, including sinks nested in a wrapper such as Async
+    /// (<c>Args:configure</c>). Returns <see langword="null"/> when no sink has a path.
     /// </summary>
-    private static string ResolveLogDirectory(IConfiguration configuration)
+    private static string? ResolveLogDirectory(IConfigurationSection writeTo)
     {
-        foreach (var sink in configuration.GetSection("Serilog:WriteTo").GetChildren())
+        foreach (var sink in writeTo.GetChildren())
         {
             var path = sink["Args:path"];
             if (!string.IsNullOrWhiteSpace(path))
@@ -158,9 +165,15 @@ internal class HealthCommand
                 var directory = Path.GetDirectoryName(path);
                 return string.IsNullOrWhiteSpace(directory) ? "." : directory;
             }
+
+            var nested = ResolveLogDirectory(sink.GetSection("Args:configure"));
+            if (nested is not null)
+            {
+                return nested;
+            }
         }
 
-        return "logs";
+        return null;
     }
 
 
