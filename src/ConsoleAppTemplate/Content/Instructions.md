@@ -232,7 +232,12 @@ To configure a sub command, you will need to do the following:
    `[Command]` attribute's `Name` when set, otherwise from the class name with a trailing
    "Command" removed and lower-cased (ExportCommand becomes `export`). If you prefer
    explicit registration, remove the `AddConvention` call in Program.cs and add
-   `[Subcommand(typeof(YourCommand))]` attributes to the Program class instead.
+   `[Subcommand(typeof(YourCommand))]` attributes to the Program class instead. Note that
+   McMaster names an explicitly registered command without a `Name` in kebab-case
+   (ImportDataCommand becomes `import-data`, not `importdata`), so set `Name` if you
+   switch. You can also mix the two: a class listed in a `[Subcommand]` attribute is
+   skipped by the automatic registration. Two command classes that end up with the same
+   name stop the app at startup with an error naming both.
 1. Add one of the following methods to the class
 	a. void OnExecute
 	a. int OnExecute
