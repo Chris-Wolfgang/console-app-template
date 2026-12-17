@@ -63,9 +63,9 @@ jobs:
             8.0.x
             10.0.x
 
-      - name: Install dotnet-stryker
+      - name: Restore dotnet-stryker (pinned in .config/dotnet-tools.json)
         if: steps.check.outputs.found == 'true'
-        run: dotnet tool install -g dotnet-stryker
+        run: dotnet tool restore
 
       - name: Run Stryker
         if: steps.check.outputs.found == 'true'
