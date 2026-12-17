@@ -37,6 +37,11 @@
 		},
 		"xmlEncode": {
 			"identifier": "xmlEncode"
+		},
+		"toProjectFile": {
+			"identifier": "replace",
+			"pattern": "^(.*)$",
+			"replacement": "$1.csproj"
 		}
 	},
 
@@ -92,6 +97,21 @@
 			"valueSource": "author",
 			"valueTransform": "xmlEncode",
 			"replaces": "{author-xml}"
+		},
+
+		"app-file-name": {
+			"type": "derived",
+			"valueSource": "name",
+			"valueTransform": "identity",
+			"replaces": "{app-file-name}"
+		},
+
+		"app-project-file": {
+			"type": "derived",
+			"valueSource": "name",
+			"valueTransform": "toProjectFile",
+			"replaces": "ConsoleAppTemplate.csproj",
+			"description": "The app's project file name, from the raw project name (My-App.csproj). The longer token wins over sourceName, whose content form is the namespace one (My_App), so the companion ProjectReferences name the file exactly."
 		},
 
 		"description-xml": {

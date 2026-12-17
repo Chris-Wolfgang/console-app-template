@@ -19,6 +19,8 @@
   <ItemGroup>
     <!-- Reference the app so you can benchmark its real types. Internals are visible
          via InternalsVisibleTo in the app csproj when a test/benchmark flag is enabled. -->
+    <!-- The app project two folders up. The template's app-project-file symbol rewrites this
+         file name to the raw project name (My-App.csproj), so the path is exact. -->
     <ProjectReference Include="..\..\ConsoleAppTemplate.csproj" />
   </ItemGroup>
 
