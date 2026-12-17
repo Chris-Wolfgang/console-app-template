@@ -25,7 +25,7 @@
 There are a number of TODOs in the code. Some of them are things you will need to do immediately,  
 for example, implementing "Your code here". Others are things that you should do before releasing  
 your application, for example, adding descriptions to your application and sub commands. There are  
-some things that you may never do, for example, enabling response-file support.  
+some things that you may never do, for example, changing or disabling response-file support.  
 
 To view the list of TODOs, in Visual Studio, under the View menu, select Task List.  
 
@@ -446,6 +446,15 @@ Customize it with csproj properties as needed:
     <ContainerBaseImage>mcr.microsoft.com/dotnet/runtime:10.0</ContainerBaseImage>
 </PropertyGroup>
 ```
+
+>**Note**
+>
+>The Serilog File sink writes to `logs/` relative to the working directory, and .NET 8+
+>images run as the non-root `app` user, which may not be allowed to create that folder in
+>the image's app directory. If it cannot, file logs are silently missing and the `health`
+>command (with `--health-check`) reports the log directory as not writable. In a container,
+>point the File sink's `path` at a writable volume, or remove the File sink and rely on
+>the console sink (`docker logs`).
 
 See [SDK container publishing](https://learn.microsoft.com/en-us/dotnet/core/containers/sdk-publish)
 for all options. If your CI/CD pipeline requires an explicit Dockerfile instead, the standard
