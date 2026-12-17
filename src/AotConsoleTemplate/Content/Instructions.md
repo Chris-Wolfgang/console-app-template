@@ -24,8 +24,10 @@ executable — small, fast-starting, self-contained, and JIT-free.
   Add options, arguments and subcommands to the `RootCommand`. The parser is reflection-free,
   so it stays AOT-safe as you grow it.
 - **Dependency injection + logging.** `Host.CreateApplicationBuilder` gives you the generic
-  host. Register services on `builder.Services`; resolve them from `host.Services` inside a
-  command action. `ILogger<T>` is available out of the box.
+  host. Register services on `builder.Services`; resolve them from `host.Services` before
+  `SetAction` and capture the resolved service in the action (as Program.cs does), so the
+  action never captures `host`, which is disposed when `Main` returns. `ILogger<T>` is
+  available out of the box.
 - **Configuration — `appsettings.json`.** Bound to `Model/SampleOptions` with the
   **source-generated** binder. Add sections and bind them the same way; do **not** switch to
   reflection-based `IConfiguration.Get<T>()` without the generator or you will break AOT.
