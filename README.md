@@ -108,6 +108,12 @@ cd MyConsoleApp
 
 `-n` names the project and `-o` creates the `MyConsoleApp` folder. Without `-o`, `cwconsole` and `cwconsole-aot` generate into the current directory.
 
+To set the author (used in the csproj `<Authors>` and `<Copyright>`), use `--param:author` (short form `-au`), not `--author`: `dotnet new` reserves `--author` for its own template search, so `--author` fails with "'--author' is not a valid option". `--description` works as written. `dotnet new cwconsole -h` lists every option.
+
+```sh
+dotnet new cwconsole -n MyConsoleApp -o MyConsoleApp --param:author "Contoso" --description "Imports orders"
+```
+
 To add more subcommands later, install the item templates as well:
 
 ```sh
