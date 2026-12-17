@@ -442,11 +442,18 @@ jobs:
         env:
           # The checkout uses persist-credentials:false (nothing in .git/config for
           # PR-controlled build steps to read), so a bare `git fetch origin` has no
-          # auth and fails on a private repository. Pass the job token on this one
-          # command only; it is never written to git config.
-          TRUSTED_MAIN_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+          # auth and fails on a private repository. Pass the job token as an auth
+          # header on this one command only (git -c): never in the URL, where git
+          # error output can echo it, and never written to git config.
+          GH_TOKEN: ${{ github.token }}
+          MAIN_URL: https://github.com/${{ github.repository }}
         run: |
-          if ! git fetch "$TRUSTED_MAIN_URL" main:refs/remotes/origin/main --depth=1; then
+          auth_header="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::${auth_header#AUTHORIZATION: basic }"
+          # Full depth on purpose: a --depth=1 fetch marks main's tip shallow, which cuts
+          # the history the three-dot diff in changelog.ps1 needs whenever the PR is
+          # behind main ("no merge base").
+          if ! git -c "http.https://github.com/.extraheader=$auth_header" fetch "$MAIN_URL" main:refs/remotes/origin/main; then
             echo "::error::Failed to fetch origin/main — aborting before changelog check."
             exit 1
           fi
@@ -467,13 +474,15 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-          # The checkout uses persist-credentials:false (nothing in .git/config for
-          # PR-controlled build steps to read), so a bare `git fetch origin` has no
-          # auth and fails on a private repository. Pass the job token on this one
-          # command only; it is never written to git config.
-          TRUSTED_MAIN_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+          # Same token handling as the previous step: an auth header on this one
+          # command, not a token in the URL. Full depth, so the merge base survives.
+          GH_TOKEN: ${{ github.token }}
+          MAIN_URL: https://github.com/${{ github.repository }}
         run: |
-          git fetch "$env:TRUSTED_MAIN_URL" $env:BASE_SHA --depth=1
+          $basic = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:GH_TOKEN"))
+          Write-Host "::add-mask::$basic"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $basic" fetch $env:MAIN_URL $env:BASE_SHA
+          if ($LASTEXITCODE -ne 0) { Write-Error "Failed to fetch the PR base $env:BASE_SHA"; exit 1 }
           pwsh ./scripts/changelog.ps1 check -BaseRef $env:BASE_SHA -Labels $env:PR_LABELS
 
   # ============================================================================
