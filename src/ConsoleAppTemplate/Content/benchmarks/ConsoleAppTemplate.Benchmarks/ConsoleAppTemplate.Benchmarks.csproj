@@ -19,10 +19,9 @@
   <ItemGroup>
     <!-- Reference the app so you can benchmark its real types. Internals are visible
          via InternalsVisibleTo in the app csproj when a test/benchmark flag is enabled. -->
-    <!-- The app project two folders up. A wildcard, because its file name is the raw project
-         name (My-App.csproj) while template substitution in file content gives the namespace
-         form (My_App); the app folder holds exactly one project file. -->
-    <ProjectReference Include="..\..\*.csproj" />
+    <!-- The app project two folders up. The template's app-project-file symbol rewrites this
+         file name to the raw project name (My-App.csproj), so the path is exact. -->
+    <ProjectReference Include="..\..\ConsoleAppTemplate.csproj" />
   </ItemGroup>
 
 </Project>
