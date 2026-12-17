@@ -32,6 +32,9 @@ internal class CliSurfaceCommand
     {
         WriteIndented = true,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+
+        // Always LF, so the manifest is byte-identical on Windows and Linux.
+        NewLine = "\n",
     };
 
 

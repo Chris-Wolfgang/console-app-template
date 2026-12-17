@@ -35,7 +35,7 @@ if [[ ! -f "$baseline" ]]; then
     exit 1
 fi
 
-if ! diff -u "$baseline" "$current"; then
+if ! diff -u --strip-trailing-cr "$baseline" "$current"; then
     echo "" >&2
     echo "CLI contract drift detected. If this change is intentional, re-run with --update and document it." >&2
     exit 1
