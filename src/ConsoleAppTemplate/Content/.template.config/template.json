@@ -94,6 +94,13 @@
 			"replaces": "{author-xml}"
 		},
 
+		"app-file-name": {
+			"type": "derived",
+			"valueSource": "name",
+			"valueTransform": "identity",
+			"replaces": "{app-file-name}"
+		},
+
 		"description-xml": {
 			"type": "derived",
 			"valueSource": "description",

@@ -12,7 +12,7 @@ namespace ConsoleAppTemplate;
 [Command
 (
     // TODO Change the command name below, or remove the line to use the default (the entry assembly name)
-    Name = "ConsoleAppTemplate",
+    Name = "{app-file-name}",
 
     // TODO Add a description for the command
     Description = "A template for a console application complete with command line parse, logging, DI and more.",
