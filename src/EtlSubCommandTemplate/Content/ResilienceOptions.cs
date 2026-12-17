@@ -2,7 +2,9 @@
 // resilient ETL command shares it: generate later ones with --skip-resilience-options so this
 // file is not overwritten. Settings for their Polly pipelines, bound from the "Resilience"
 // configuration section:
-// TODO Add the binding to the ConfigureServices call in Program.cs:
+// TODO Add the binding to the ConfigureServices call in Program.cs, plus the using it needs
+// at the top of that file (the default Program.cs does not import the Command namespace):
+//   using {DefaultNamespace}.Command;
 //   .BindConfigSection<ResilienceOptions>("Resilience")
 // TODO Add the section to AppSettings.json (any value you leave out keeps the default
 // shown here; the section itself must exist with at least one value):
@@ -21,8 +23,8 @@ namespace {DefaultNamespace}.Command;
 
 /// <summary>
 /// Settings for the resilience pipeline of the ETL commands generated with <c>--resilience</c>. Polly
-/// enforces its own ranges when the pipeline is built - for example <see cref="AttemptTimeout"/>
-/// between 10 ms and 24 h, <see cref="CircuitBreakerMinimumThroughput"/> at least 2 and
+/// enforces its own ranges when the pipeline is built - for example <see cref="MaxRetryAttempts"/>
+/// at least 1, <see cref="AttemptTimeout"/> between 10 ms and 24 h, <see cref="CircuitBreakerMinimumThroughput"/> at least 2 and
 /// <see cref="CircuitBreakerFailureRatio"/> between 0 and 1 - and throws a ValidationException otherwise.
 /// </summary>
 /// <remarks>
@@ -40,7 +42,10 @@ internal record ResilienceOptions
     // The setters are invoked by Microsoft.Extensions.Configuration binding via reflection.
     // ReSharper disable UnusedAutoPropertyAccessor.Global
 
-    /// <summary>Retries after the first failed attempt (0 disables retries).</summary>
+    /// <summary>
+    /// Retries after the first failed attempt; Polly requires at least 1. To run without retries,
+    /// remove the <c>AddRetry</c> call from <c>CreateResiliencePipeline</c> in the command.
+    /// </summary>
     public int MaxRetryAttempts { get; init; } = 3;
 
     /// <summary>Base delay before the first retry; grows exponentially (with jitter) per attempt.</summary>
