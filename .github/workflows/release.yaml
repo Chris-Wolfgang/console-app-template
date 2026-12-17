@@ -815,6 +815,11 @@ jobs:
     permissions:
       id-token: write   # required for OIDC token issuance to nuget.org
       contents: read
+    outputs:
+      # 'true' when any package version was already on NuGet.org (a re-run after a
+      # successful push). update-release-artifacts then keeps the existing release assets,
+      # because freshly packed .nupkg bytes differ from the ones NuGet.org serves.
+      had-duplicates: ${{ steps.publish.outputs.had-duplicates }}
     steps:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -835,6 +840,7 @@ jobs:
           user: Chris-Wolfgang
 
       - name: Publish to NuGet
+        id: publish
         shell: pwsh
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
@@ -846,22 +852,50 @@ jobs:
             exit 0
           }
           
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $hadDuplicates = $false
           foreach ($package in $packages) {
+            # Read id/version from the nuspec, then ask NuGet.org whether that version is
+            # already there (a re-run after a successful push).
+            $zip = [IO.Compression.ZipFile]::OpenRead($package.FullName)
+            try {
+              $entry = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' -and $_.FullName -notlike '*/*' } | Select-Object -First 1
+              $reader = New-Object IO.StreamReader($entry.Open())
+              try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            } finally { $zip.Dispose() }
+            $id = $nuspec.package.metadata.id
+            $version = $nuspec.package.metadata.version
+            $alreadyThere = $false
+            try {
+              $index = Invoke-RestMethod -Uri "https://api.nuget.org/v3-flatcontainer/$($id.ToLowerInvariant())/index.json" -ErrorAction Stop
+              $alreadyThere = @($index.versions) -contains $version.ToLowerInvariant()
+            } catch {
+              # 404: the package id is new, so nothing is published yet.
+            }
+
             Write-Host "📤 Publishing $($package.Name) to NuGet.org" -ForegroundColor Cyan
-            
-            dotnet nuget push $package.FullName `
+            $output = dotnet nuget push $package.FullName `
               --api-key $env:NUGET_API_KEY `
               --source https://api.nuget.org/v3/index.json `
-              --skip-duplicate
-            
-            # Exit code 0 = success, 409 would be duplicate (handled by --skip-duplicate flag)
-            if ($LASTEXITCODE -ne 0) {
+              --skip-duplicate 2>&1 | Out-String
+            $pushExit = $LASTEXITCODE
+            Write-Host $output
+
+            if ($pushExit -ne 0) {
               Write-Error "❌ Failed to publish $($package.Name)"
-              exit $LASTEXITCODE
+              exit $pushExit
             }
-            
-            Write-Host "✅ Successfully published $($package.Name)" -ForegroundColor Green
+
+            # --skip-duplicate exits 0 on a 409, so check the pre-push lookup and the output.
+            if ($alreadyThere -or $output -match 'already exists') {
+              $hadDuplicates = $true
+              Write-Host "::warning::$id $version was already on NuGet.org; nothing was pushed for it."
+            } else {
+              Write-Host "✅ Successfully published $($package.Name)" -ForegroundColor Green
+            }
           }
+
+          "had-duplicates=$($hadDuplicates.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           
           Write-Host ""
           Write-Host "==========================================" -ForegroundColor Green
@@ -887,7 +921,12 @@ jobs:
   update-release-artifacts:
     name: Attach Artifacts to Release
     needs: [validate-release, pack-and-validate, publish-nuget]
-    if: needs.pack-and-validate.outputs.has-packages == 'true'
+    # Skipped when a package was already on NuGet.org: this run packed new bytes, so its
+    # SHA256SUMS, BUILD-MANIFEST and provenance would not describe the packages NuGet.org
+    # serves; the release keeps the assets of the run that published them.
+    if: >-
+      needs.pack-and-validate.outputs.has-packages == 'true' &&
+      needs.publish-nuget.outputs.had-duplicates != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write  # Required to upload assets to the GitHub Release
