@@ -36,10 +36,11 @@
     <Compile Remove="benchmarks/**/*.cs" />
   </ItemGroup>
 
-  <!--#if (!top-level)-->
-  <!-- Program.TopLevel.cs is the alternate top-level-statements entry point (emitted,
-       renamed to Program.cs, only with the top-level option). Keep it out of the
-       default app compilation. -->
+  <!--#if (false)-->
+  <!-- Template-repo only, never emitted (the condition is always false at generation):
+       Program.TopLevel.cs is the alternate top-level-statements entry point (generated as
+       Program.cs only with the top-level option). Keep it out of this Content project's
+       own compilation; no generated project contains the file. -->
   <ItemGroup>
     <Compile Remove="Program.TopLevel.cs" />
   </ItemGroup>
