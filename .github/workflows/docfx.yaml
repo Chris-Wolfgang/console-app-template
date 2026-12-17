@@ -153,7 +153,9 @@ jobs:
         shell: pwsh
 
       - name: Install DocFX
-        run: dotnet tool update docfx --global || dotnet tool install docfx --global
+        # Pinned by version, not restored from .config/dotnet-tools.json: this workflow also
+        # rebuilds old tags whose manifest predates the pin. Keep in step with the manifest.
+        run: dotnet tool install --global docfx --version 2.82.0
         shell: pwsh
 
       - name: Build DocFX Metadata
@@ -195,7 +197,8 @@ jobs:
           # time and adds extra failure surface for older targets. Pin to
           # net10.0 — the modern target that's always present in this fleet.
           dotnet test src/ConsoleAppTemplate.sln --configuration Release --no-build --no-restore --framework net10.0 --collect:"XPlat Code Coverage" --settings coverlet.runsettings --results-directory ./coverage-raw 2>&1 | Out-Host
-          dotnet tool update -g dotnet-reportgenerator-globaltool 2>$null || dotnet tool install -g dotnet-reportgenerator-globaltool 2>$null
+          # Pinned by version (see Install DocFX); keep in step with .config/dotnet-tools.json.
+          dotnet tool install -g dotnet-reportgenerator-globaltool --version 5.6.3 2>$null
           $coverageFiles = @(Get-ChildItem -Path ./coverage-raw -Recurse -Filter "coverage.cobertura.xml" -ErrorAction SilentlyContinue)
           if ($coverageFiles.Count -eq 0) {
             Write-Host "::notice::No coverage files generated - skipping coverage report step"
