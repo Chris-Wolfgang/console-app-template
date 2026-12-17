@@ -12,6 +12,7 @@
               unless -Labels contains "no-changelog". Always validates every fragment's format.
     assemble  Insert a "## [<version>] - <date>" section under "## [Unreleased]" in CHANGELOG.md from the
               fragments, grouped by type, then delete the fragments. -Version defaults to the derived bump.
+              Warns about each version number a fragment states that no csproj under src/ references.
     bump      Print the derived next version (from the newest "## [x.y.z]" heading and the fragment types):
               breaking -> major (0.x: minor), feature -> minor, fix/docs/internal -> patch.
 .PARAMETER Command
@@ -196,6 +197,37 @@ function Invoke-Bump
 
 
 
+function Get-UnshippedVersions
+{
+    # Package versions the fragments state that no csproj under src/ references. Dependabot PRs add no
+    # fragments, so a later bump of a package an earlier fragment names leaves that fragment stale.
+    param([object[]]$Fragments)
+
+    $referenced = @{}
+    foreach ($csproj in @(Get-ChildItem src -Recurse -File -Filter *.csproj -ErrorAction SilentlyContinue))
+    {
+        foreach ($m in [regex]::Matches((Get-Content $csproj.FullName -Raw), 'Version="(\d+(?:\.\d+){2,3})"'))
+        {
+            $referenced[$m.Groups[1].Value] = $true
+        }
+    }
+
+    $result = @()
+    foreach ($f in $Fragments)
+    {
+        foreach ($m in [regex]::Matches($f.Description, '(?<![\w.])(\d+\.\d+\.\d+(?:\.\d+)?)(?!\.?\w)'))
+        {
+            if (-not $referenced.ContainsKey($m.Groups[1].Value))
+            {
+                $result += [pscustomobject]@{ Name = $f.Name; Version = $m.Groups[1].Value }
+            }
+        }
+    }
+    return $result
+}
+
+
+
 function Invoke-Assemble
 {
     $fragments = @(Get-Fragments)
@@ -207,6 +239,10 @@ function Invoke-Assemble
         throw 'fix the fragments above before assembling'
     }
     if (-not (Test-Path $ChangelogPath)) { throw "$ChangelogPath not found" }
+    foreach ($u in @(Get-UnshippedVersions $fragments))
+    {
+        Write-Warning "$($u.Name) names version $($u.Version), which no csproj under src/ references; correct the fragment if the package was bumped since"
+    }
 
     $current = Get-CurrentVersion
     if (-not $Version) { $Version = Get-DerivedVersion $current $fragments }
