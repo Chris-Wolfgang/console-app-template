@@ -81,7 +81,7 @@ internal class HealthCommand
 
             return healthy ? ExitCode.Success : ExitCode.ApplicationError;
         }
-        catch (OperationCanceledException e)
+        catch (OperationCanceledException e) when (cancellationToken.IsCancellationRequested)
         {
             logger.LogWarning(e, "{Command} was canceled", GetType().Name);
             return ExitCode.Canceled;
