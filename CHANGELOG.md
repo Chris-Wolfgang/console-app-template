@@ -68,22 +68,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Internal
 
-- Generated native-AOT projects now reference Meziantou.Analyzer 3.0.344 and SonarAnalyzer.CSharp 10.38.0.16364. (#641)
-- Projects generated from `cwconsole-aot` now reference Meziantou.Analyzer 3.0.344, System.CommandLine 3.0.0, and Microsoft.Extensions.Hosting and Configuration.Binder 11.0.0. (#570)
-- Generated console projects now reference Meziantou.Analyzer 3.0.344, SonarAnalyzer.CSharp 10.38.0.16364, Serilog 4.4.2, Serilog.Extensions.Hosting / Extensions.Logging / Settings.Configuration 11.0.1, Serilog.Sinks.Console 6.1.2 and Serilog.Sinks.File 8.0.0. (#701)
+- Generated `cwconsole` and `cwconsole-aot` projects now reference Meziantou.Analyzer 3.0.344 and SonarAnalyzer.CSharp 10.38.0.16364. (#535, #550, #624, #637, #641, #701)
+- Generated `cwconsole` and `cwconsole-aot` projects now reference Microsoft.Extensions.Hosting 11.0.0, and `cwconsole-aot` projects also reference Microsoft.Extensions.Configuration.Binder 11.0.0 and System.CommandLine 3.0.0. (#551, #570)
+- Projects generated from `cwconsole` now reference Serilog 4.4.2, Serilog.Extensions.Hosting / Extensions.Logging / Settings.Configuration 11.0.1, Serilog.Sinks.Console 6.1.2 and Serilog.Sinks.File 8.0.0. (#624, #688, #701)
 - `Framework/ConsoleColors.cs` in generated `cwconsole` projects uses the standard `dotnet format` layout, so `dotnet format --verify-no-changes` passes on a fresh project. (#728)
 - The ETL subcommand template is now built and smoke-tested against Wolfgang.Etl.Abstractions 0.28.0. (#625)
-- Generated projects now reference Meziantou.Analyzer 3.0.344. (#535)
-- Generated projects now reference Meziantou.Analyzer 3.0.344. (#550)
-- Generated projects now reference Microsoft.Extensions.Hosting 11.0.0. (#551)
 - Generated `cwconsole` projects and companions no longer carry the `CS9057` suppression and the .NET 8 SDK comments left over from before the `net10.0` retarget, and the banned-API analyzer comment no longer describes a 3.3.4 pin. (#668)
 - Generated `--otel` projects now reference OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.Console and OpenTelemetry.Exporter.OpenTelemetryProtocol 1.21.0. (#534)
 - The template packages no longer ship their own pack project file and stray icon copies under `content/`; the template content itself is unchanged. (#673)
 - Generated projects no longer reference System.Configuration.ConfigurationManager; #519 removed the package after this bump. (#552)
-- Generated projects now reference Meziantou.Analyzer 3.0.344 and SonarAnalyzer.CSharp 10.38.0.16364. (#637)
-- Generated projects now reference Meziantou.Analyzer 3.0.344 and Serilog.Extensions.Hosting, Serilog.Extensions.Logging and Serilog.Settings.Configuration 11.0.1. (#624)
-- Projects generated from `cwconsole` now reference Serilog 4.4.2, BenchmarkDotNet 0.15.8, Microsoft.NET.Test.Sdk 18.12.0 and xunit.runner.visualstudio 4.0.2. (#688)
-- Projects generated from `cwconsole` now reference xunit.runner.visualstudio 4.0.2 in their unit and integration test projects. (#702)
+- Projects generated from `cwconsole` now reference BenchmarkDotNet 0.15.8, Microsoft.NET.Test.Sdk 18.12.0 and xunit.runner.visualstudio 4.0.2 in their benchmark and test projects. (#688, #702)
 
 ## [0.8.0] - 2026-09-26
 
