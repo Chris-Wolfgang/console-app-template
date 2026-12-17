@@ -57,10 +57,16 @@ generate() {
   local gen="$work/gen/$variant"
   echo "Generating project ($variant: dotnet new cwconsole -n $APP_NAME $*)..."
   mkdir -p "$gen"
-  # Ignore a nonzero exit here (the template's "open Instructions.md" post-action
-  # is unsupported headless and returns 127); the manifest comparison is the real
-  # check and will catch a genuine generation failure as a diff.
-  ( cd "$gen" && dotnet new cwconsole -n "$APP_NAME" "$@" > /dev/null 2>&1 ) || true
+  # A failed generation must stop the run: in --update mode the manifest of a
+  # missing or partial project would otherwise overwrite the golden. The
+  # "open Instructions.md" post-action is continueOnError, so it does not fail
+  # `dotnet new` headless; the output is shown only when generation fails.
+  local gen_log="$work/$variant.dotnet-new.log"
+  if ! ( cd "$gen" && dotnet new cwconsole -n "$APP_NAME" "$@" > "$gen_log" 2>&1 ); then
+    cat "$gen_log" >&2
+    echo "::error::dotnet new cwconsole failed for the $variant variant (output above); no manifest written." >&2
+    exit 1
+  fi
 
   # Build the manifest, one `sha256␠relative/path` line per file.
   # - `logs/` is excluded: those are gitignored runtime artifacts, not committed
@@ -89,6 +95,10 @@ compare() {
   local variant="$1" golden="$GOLDEN_DIR/$2" manifest="$work/$1.manifest"
 
   if [ "$MODE" = "--update" ]; then
+    if [ ! -s "$manifest" ]; then
+      echo "::error::The $variant manifest is empty; refusing to overwrite $golden." >&2
+      return 1
+    fi
     cp "$manifest" "$golden"
     echo "Updated golden: $golden ($(wc -l < "$golden") files)"
     return 0
