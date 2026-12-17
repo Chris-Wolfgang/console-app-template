@@ -36,8 +36,8 @@
 .EXAMPLE
     pwsh ./scripts/pin-actions.ps1 -PinTags -Apply
 .NOTES
-    Workflow files are protected by pr.yaml's Detect .NET Projects guard: the resulting PR needs
-    the admin bypass. Requires git; gh is not used.
+    Requires git; gh is not used. (ADR 0005 removed pr.yaml's protected-file guard, so a
+    workflow-pinning PR goes through the normal checks.)
 #>
 [CmdletBinding()]
 param

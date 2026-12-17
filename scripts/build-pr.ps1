@@ -1,11 +1,14 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    Runs the same checks as the Windows section of pr.yaml locally.
+    Runs the build, test, coverage and security-scan subset of pr.yaml locally.
 
 .DESCRIPTION
-    Replicates the PR workflow's Windows stage locally so you can verify
-    your changes will pass before pushing. Runs in order:
+    Covers part of the PR workflow so you can catch common failures before
+    pushing. It does NOT pack the templates, run the template smoke matrix
+    (generate + build + test a project) or the generated-output snapshot check:
+    for those, see tests/snapshots/snapshot.sh and the smoke steps in pr.yaml.
+    Runs in order:
       1. Restore and build (Release)
       2. Run all tests across all target frameworks
       3. Generate coverage report and enforce threshold
