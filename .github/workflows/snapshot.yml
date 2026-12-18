@@ -11,12 +11,11 @@ name: Snapshot test
 # and commit the updated golden.
 
 on:
+  # No paths filter on pull_request: DO NOT ADD ONE. "Verify generated-output snapshot" is meant
+  # to be a required check (#604), and a workflow a paths filter skips reports no check at all,
+  # so every PR outside those paths would wait for it forever. The push filter is fine: pushes
+  # to main are not ruleset-gated.
   pull_request:
-    paths:
-      - 'src/ConsoleAppTemplate/Content/**'
-      - 'src/ConsoleAppTemplate/**/*.csproj'
-      - 'tests/snapshots/**'
-      - '.github/workflows/snapshot.yml'
   push:
     branches: [main]
     paths:
