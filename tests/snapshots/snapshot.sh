@@ -72,7 +72,11 @@ generate() {
   # - `logs/` is excluded: those are gitignored runtime artifacts, not committed
   #   template content, so a clean checkout (and published package) never ships them.
   # - Text files: normalize the injected copyright year (a `now` generator) so the
-  #   snapshot doesn't churn every January.
+  #   snapshot doesn't churn every January, and the dependency versions Dependabot
+  #   bumps (PackageReference Version="..." and the SHA pin plus version comment on a
+  #   generated workflow's `uses:` line) so a bump never makes the goldens stale
+  #   (#604). Adding, removing or renaming a package or action still changes the hash;
+  #   the build and smoke jobs compile the generated projects at the real versions.
   # - Binary files (the icons): hash the raw bytes — running them through `sed` is
   #   unsafe and gives platform-dependent results.
   local manifest="$work/$variant.manifest"
@@ -80,7 +84,11 @@ generate() {
   while IFS= read -r -d '' f; do
     rel="${f#"$gen/"}"
     if grep -Iq . "$f"; then
-      hash="$(sed -E 's/(Copyright )[0-9]{4}/\1YYYY/g' "$f" | sha256 | cut -d' ' -f1)"
+      hash="$(sed -E \
+        -e 's/(Copyright )[0-9]{4}/\1YYYY/g' \
+        -e 's/(<PackageReference Include="[^"]+" Version=")[^"]+"/\1VERSION"/g' \
+        -e 's/(uses: [^@[:space:]]+@)[0-9a-f]{40}( # [^[:space:]]+)?/\1PINNED/g' \
+        "$f" | sha256 | cut -d' ' -f1)"
     else
       hash="$(sha256 < "$f" | cut -d' ' -f1)"
     fi
