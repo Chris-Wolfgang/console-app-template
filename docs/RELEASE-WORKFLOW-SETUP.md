@@ -68,16 +68,29 @@ Ensure the following settings are enabled:
 
 ## Testing the Release Workflow
 
-After completing the setup, test the workflow by creating a GitHub Release:
+After completing the setup, test the workflow by pushing a release tag:
 
-1. Go to your repository's **Releases** page
-2. Click **"Draft a new release"**
-3. Choose or create a tag (e.g., `v0.0.1-test`)
-4. Add a title and description (optional for a test)
-5. Check **"Set as a pre-release"** for test releases
-6. Click **"Publish release"**
+1. `git tag v0.0.1-test origin/main`
+2. `git push origin v0.0.1-test`
 
-The workflow triggers automatically when the release is published.
+The workflow triggers on the tag push. It creates the release as a **draft**, attaches the
+assets, then publishes it. A tag that contains `-` (like this one) is published as a
+pre-release; any other tag is published as the latest release.
+
+To write the release notes yourself, save a **draft** release for the tag in the UI first
+(**Save draft**, never **Publish release**), then push the tag. The workflow finds the draft,
+keeps your notes, appends the generated ones and publishes it.
+
+Do not click **Publish release** in the UI. With immutable releases on, a published release
+accepts no more assets, so the workflow refuses a release published that way and fails
+before building anything.
+
+### Enabling immutable releases
+
+Once this flow is in place, turn on **Settings → General → Releases → Enable release
+immutability**. Published releases can then no longer be changed or have their assets
+replaced. `gh api repos/<owner>/<repo>/immutable-releases` returns `enabled: true` once it is
+on, and the workflow's last step reports whether each release it publishes is immutable.
 
 ### Expected Workflow Behavior
 
@@ -150,14 +163,17 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 - [ ] Local snapshot check passes: `bash tests/snapshots/snapshot.sh`
 
 **Create a production release:**
-1. Go to your repository's **Releases** page
-2. Click **"Draft a new release"**
-3. Choose or create the version tag (e.g., `v1.0.0`) targeting `main`
-4. Add a title and release notes
-5. Click **"Publish release"**
+1. Optional: to curate the notes, save a **draft** release for the tag (e.g., `v1.0.0`) in the
+   UI. Click **Save draft**, never **Publish release**.
+2. `git tag v1.0.0 origin/main`
+3. `git push origin v1.0.0`
+
+The workflow attaches the assets to the draft (or creates one with generated notes) and
+publishes it.
 
 **After workflow completes:**
 - [ ] Verify packages appear on NuGet.org
+- [ ] Verify the release is published with all its assets and shows as immutable
 - [ ] Test installing package from NuGet.org in a clean project
 - [ ] Announce release (if applicable)
 
@@ -165,7 +181,7 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Trigger: Published GitHub Release                          │
+│  Trigger: push of a v* tag                                  │
 └─────────────────────────────────────────────────────────────┘
                             │
                             ▼
@@ -197,7 +213,8 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 ┌─────────────────────────────────────────────────────────────┐
 │  Job 4: update-release-artifacts (Ubuntu)                   │
 │  • Attach packages, SBOM, SHA256SUMS.txt,                   │
-│    BUILD-MANIFEST.txt and provenance to the Release         │
+│    BUILD-MANIFEST.txt and provenance to a draft Release     │
+│  • Publish the draft (immutable when the setting is on)     │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -214,7 +231,7 @@ skip here because there is no DocFX project.
 | **Package Validation** | None | Smoke test installation |
 | **Deployment** | Incomplete publish script | Automatic publishing after validation |
 | **Secret Validation** | None | No publishing secret: OIDC trusted publishing (`NuGet/login`) |
-| **GitHub Releases** | Not used as trigger | Workflow triggered by published release |
+| **GitHub Releases** | Not used as trigger | Tag push; the workflow attaches the assets to a draft release, then publishes it |
 | **Build Efficiency** | Duplicate builds in each job | Build once per job with dependencies |
 | **Test Logging** | No logger parameter | Console logging with verbosity |
 | **Permissions** | Read-only | `contents: read` by default; only `update-release-artifacts` (and `trigger-docs`, when a DocFX project exists) get `contents: write` |
