@@ -47,8 +47,31 @@
   <ItemGroup>
     <PackageReference Include="Wolfgang.Etl.Abstractions" Version="0.29.0" PrivateAssets="all" />
     <!-- Pin for the optional resilience switch: the smoke in pr.yaml reads this version
-         when it compiles a command generated with the switch. The post-action adds the package unpinned. -->
+         when it compiles a command generated with the switch. The post-action adds this same version
+         (CheckPostActionVersions below fails the build when they differ). -->
     <PackageReference Include="Polly.Core" Version="8.9.1" PrivateAssets="all" />
     <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" PrivateAssets="all" />
   </ItemGroup>
+
+  <!-- The cwsubcmdetl post-actions, their manual instructions and the generated TODO comment pin
+       Wolfgang.Etl.Abstractions and Polly.Core to the versions above, the ones CI compiles the
+       template against (#770). Fail the build when a bump here leaves them behind. -->
+  <Target Name="CheckPostActionVersions" BeforeTargets="Build">
+    <PropertyGroup>
+      <_EtlVersion>@(PackageReference->WithMetadataValue('Identity', 'Wolfgang.Etl.Abstractions')->'%(Version)')</_EtlVersion>
+      <_PollyVersion>@(PackageReference->WithMetadataValue('Identity', 'Polly.Core')->'%(Version)')</_PollyVersion>
+      <_TemplateJson>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)Content/.template.config/template.json'))</_TemplateJson>
+      <_TemplateCs>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)Content/EtlSubCommandTemplate.cs'))</_TemplateCs>
+      <_EtlArgs>"reference":\s*"Wolfgang\.Etl\.Abstractions",\s*"version":\s*"$([System.Text.RegularExpressions.Regex]::Escape('$(_EtlVersion)'))"</_EtlArgs>
+      <_PollyArgs>"reference":\s*"Polly\.Core",\s*"version":\s*"$([System.Text.RegularExpressions.Regex]::Escape('$(_PollyVersion)'))"</_PollyArgs>
+    </PropertyGroup>
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(_TemplateJson)', '$(_EtlArgs)'))"
+           Text="template.json: the Wolfgang.Etl.Abstractions post-action must pin version $(_EtlVersion), the PackageReference version in this project." />
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(_TemplateJson)', '$(_PollyArgs)'))"
+           Text="template.json: the Polly.Core post-action must pin version $(_PollyVersion), the PackageReference version in this project." />
+    <Error Condition="!$(_TemplateJson.Contains('dotnet add package Wolfgang.Etl.Abstractions --version $(_EtlVersion)')) Or !$(_TemplateCs.Contains('dotnet add package Wolfgang.Etl.Abstractions --version $(_EtlVersion)'))"
+           Text="The Wolfgang.Etl.Abstractions manual instruction (template.json) and TODO comment (EtlSubCommandTemplate.cs) must say --version $(_EtlVersion)." />
+    <Error Condition="!$(_TemplateJson.Contains('dotnet add package Polly.Core --version $(_PollyVersion)')) Or !$(_TemplateCs.Contains('dotnet add package Polly.Core --version $(_PollyVersion)'))"
+           Text="The Polly.Core manual instruction (template.json) and TODO comment (EtlSubCommandTemplate.cs) must say --version $(_PollyVersion)." />
+  </Target>
 </Project>
