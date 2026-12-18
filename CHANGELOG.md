@@ -19,6 +19,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+## [0.9.1] - 2026-12-17
+
+### Fixed
+
+- Automatic command registration now skips a command class already registered with `[Subcommand]` by its type, so an explicit `[Subcommand]` on a multi-word command no longer crashes startup, and two command classes that resolve to the same name now fail at startup with an error naming both instead of one being dropped silently. (#787)
+- `--cli-contract`: the `cli-surface` manifest is now written with LF line endings on every OS, and `check-cli-contract.sh` ignores CR line endings, so a baseline refreshed on Windows no longer reports every line as drift on Linux CI. (#792)
+- `cwconsole -n My-App` (any name with a dash, space or leading digit) now generates companion test and benchmark projects that build and see the app's internals, sets `RootNamespace` so `cwsubcmd`/`cwsubcmdetl` emit `namespace My_App.Command;`, and uses the project name as written for the root command name and the log file name. (#786)
+- `cwsubcmdetl` now adds Wolfgang.Etl.Abstractions and Polly.Core at the versions the template is built and tested against (0.29.0 and 8.9.1) instead of the latest, so a later breaking Abstractions release no longer leaves a freshly generated command that fails to compile. (#817)
+- Generated `cwconsole` and `cwconsole-aot` projects reference `Microsoft.Extensions.Hosting` 11.0.1 (and `Microsoft.Extensions.Configuration.Binder` 11.0.1), so restore no longer fails on the `System.Text.Json` 11.0.0 security advisory (GHSA-jhxf-6qff-p2jg). (#754)
+- `--health-check`: the `health` command no longer creates or probes a `logs` directory when no Serilog file sink is configured (it passes with "No file sink configured"), and it now finds a file sink nested in a wrapper sink such as Async. (#793)
+- `cwconsole` and `cwconsole-aot`: an author or description containing `$(...)`, `@(...)` or `%xx` now reaches the built assembly unchanged; the values are MSBuild-escaped in the generated csproj as well as XML-encoded. (#804)
+- Generated commands (`cwconsole`'s sample and health commands, `cwsubcmd`, `cwsubcmdetl`) report exit code 12 (Canceled) only when the command's own cancellation token was cancelled; an `OperationCanceledException` from anything else, such as an `HttpClient` timeout, is now logged as an error and exits 11. (#788)
+- Generated `cwconsole` projects no longer contain a `Compile Remove="Program.TopLevel.cs"` block (and its comment) for a file that is never generated. (#802)
+
+### Documentation
+
+- Instructions corrections: `cwconsole-aot` says to resolve services before `SetAction` (as its Program.cs does), `cwconsole` no longer calls response-file support something you would enable (it is on by default), and the containerizing section notes that the default relative File sink path may not be writable as the image's non-root user. (#801)
+- `cwsubcmdetl --resilience`: `ResilienceOptions` no longer says `MaxRetryAttempts` 0 disables retries (Polly requires at least 1; the doc says how to drop the retry instead), and its Program.cs TODO now gives the `using` the binding line needs to compile. (#789)
+
+### Internal
+
+- Generated projects now reference System.CommandLine 3.0.1 (AOT template) and Microsoft.NET.Test.Sdk 18.13.0, and the ETL subcommand template is built and smoke-tested against Wolfgang.Etl.Abstractions 0.29.0. (#755)
+
 ## [0.9.0] - 2026-12-07
 
 ### Breaking changes
