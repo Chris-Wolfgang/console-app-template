@@ -1,8 +1,8 @@
 // NOTE: This class depends on Wolfgang.Etl.Abstractions
 // TODO Please run the following in your project folder:
-//   dotnet add package Wolfgang.Etl.Abstractions
+//   dotnet add package Wolfgang.Etl.Abstractions --version 0.29.0
 #if (resilience)
-//   dotnet add package Polly.Core
+//   dotnet add package Polly.Core --version 8.9.1
 //
 // NOTE: This command was generated with --resilience: the extract/transform/load pass runs
 // through a Polly pipeline (retry, circuit breaker, timeout). Its settings come from a

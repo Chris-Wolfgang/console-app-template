@@ -178,12 +178,13 @@
 			"actionId": "B17581D1-C5C9-4489-8F0A-004BE667B814",
 			"manualInstructions": [
 				{
-					"text": "Run 'dotnet add package Wolfgang.Etl.Abstractions' in your project."
+					"text": "Run 'dotnet add package Wolfgang.Etl.Abstractions --version 0.29.0' in your project."
 				}
 			],
 			"args": {
 				"referenceType": "package",
-				"reference": "Wolfgang.Etl.Abstractions"
+				"reference": "Wolfgang.Etl.Abstractions",
+				"version": "0.29.0"
 			},
 			"continueOnError": true
 		},
@@ -193,12 +194,13 @@
 			"actionId": "B17581D1-C5C9-4489-8F0A-004BE667B814",
 			"manualInstructions": [
 				{
-					"text": "Run 'dotnet add package Polly.Core' in your project."
+					"text": "Run 'dotnet add package Polly.Core --version 8.9.1' in your project."
 				}
 			],
 			"args": {
 				"referenceType": "package",
-				"reference": "Polly.Core"
+				"reference": "Polly.Core",
+				"version": "8.9.1"
 			},
 			"continueOnError": true
 		}
