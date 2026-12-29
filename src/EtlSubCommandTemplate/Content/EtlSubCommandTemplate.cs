@@ -1,6 +1,6 @@
 // NOTE: This class depends on Wolfgang.Etl.Abstractions
 // TODO Please run the following in your project folder:
-//   dotnet add package Wolfgang.Etl.Abstractions --version 0.29.0
+//   dotnet add package Wolfgang.Etl.Abstractions --version 0.30.0
 #if (resilience)
 //   dotnet add package Polly.Core --version 8.9.1
 //
